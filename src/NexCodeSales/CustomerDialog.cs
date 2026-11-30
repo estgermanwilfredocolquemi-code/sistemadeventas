@@ -1,3 +1,5 @@
+using NexCodeSales.Models;
+
 namespace NexCodeSales;
 
 internal sealed class CustomerDialog : Form
@@ -9,10 +11,12 @@ internal sealed class CustomerDialog : Form
     internal string CustomerName => _name.Text.Trim();
     internal string Phone => _phone.Text.Trim();
     internal string Email => _email.Text.Trim();
+    internal int? ExistingCustomerId { get; }
 
-    internal CustomerDialog()
+    internal CustomerDialog(Customer? customer = null)
     {
-        Text = "Agregar cliente";
+        ExistingCustomerId = customer?.Id;
+        Text = customer is null ? "Agregar cliente" : "Editar cliente";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = false;
@@ -24,8 +28,14 @@ internal sealed class CustomerDialog : Form
         AddRow(layout, 0, "Nombre", _name);
         AddRow(layout, 1, "Teléfono", _phone);
         AddRow(layout, 2, "Correo", _email);
+        if (customer is not null)
+        {
+            _name.Text = customer.Name;
+            _phone.Text = customer.Phone;
+            _email.Text = customer.Email;
+        }
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill };
-        var save = new Button { Text = "Guardar", AutoSize = true };
+        var save = new Button { Text = customer is null ? "Guardar cliente" : "Guardar cambios", AutoSize = true };
         var cancel = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, AutoSize = true };
         save.Click += (_, _) =>
         {
