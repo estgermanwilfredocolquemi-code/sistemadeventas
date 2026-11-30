@@ -37,7 +37,7 @@ dotnet build NexCodeSales.slnx --configuration Release
 dotnet run --project src/NexCodeSales/NexCodeSales.csproj
 ```
 
-La conexión inicial usa autenticación integrada de Windows con `.SQLEXPRESS`. Si tu instancia tiene otro nombre, selecciónala en **Conexión SQL** y prueba la conexión. Usa la misma instancia al ejecutar el script en SSMS.
+La conexión inicial usa autenticación integrada de Windows con `.\SQLEXPRESS`. Si tu instancia tiene otro nombre, selecciónala en **Conexión SQL** y prueba la conexión. Usa la misma instancia al ejecutar el script en SSMS.
 
 También puedes establecer `NEXCODE_SQLSERVER` antes de iniciar la aplicación. Por ejemplo:
 
