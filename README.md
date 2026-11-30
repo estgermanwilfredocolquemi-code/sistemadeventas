@@ -15,7 +15,7 @@ NexCode Sales ahora cuenta con una interfaz de escritorio **Windows Forms** y pe
 ### Preparar la base de datos y ejecutar
 
 1. Ejecuta [database/01_create_database.sql](database/01_create_database.sql) en SSMS conectado a tu instancia. Crea `NexCodeSales`, las tablas y datos de muestra.
-2. La cadena predeterminada usa Windows Authentication y la instancia `localhost`. Si usas otra instancia, configura `NEXCODE_SQLSERVER` antes de iniciar, por ejemplo:
+2. La conexión inicial usa Windows Authentication e intenta con `.\SQLEXPRESS`. Desde la app puedes probar otra instancia y guardar la opción. Si usas otra instancia, configura `NEXCODE_SQLSERVER` antes de iniciar, por ejemplo:
 
 ```powershell
 $env:NEXCODE_SQLSERVER = "Server=.\SQLEXPRESS;Database=NexCodeSales;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;"
@@ -30,6 +30,25 @@ dotnet run --project src/NexCodeSales/NexCodeSales.csproj
 
 La app necesita que SQL Server esté iniciado y que el script se haya ejecutado. El proyecto referencia `Microsoft.Data.SqlClient` para conectar C# con SQL Server.
 
+
+
+### Perfiles y funciones añadidas
+
+- **Administrador:** panel de control con accesos al catálogo, clientes, ventas e indicadores. En esta versión el perfil es una vista; todavía no hay inicio de sesión ni permisos por cuenta.
+- **Vendedor:** búsqueda de productos, consulta de stock y registro de una venta con varios artículos.
+- **Cliente:** consulta del catálogo y del historial asociado al cliente seleccionado.
+- Productos y clientes pueden agregarse y editarse. El historial muestra ventas recientes, cantidad de artículos y total.
+
+### Si aparece el error de conexión 40
+
+Ese mensaje significa que el nombre de instancia no responde o que el servicio SQL Server está detenido. En la ventana **Conexión SQL** prueba `.\\SQLEXPRESS`, `(localdb)\\MSSQLLocalDB` o `localhost`.
+
+1. Abre `services.msc` y confirma que el servicio de tu instancia, por ejemplo **SQL Server (SQLEXPRESS)**, esté iniciado.
+2. Si no existe ese servicio, instala SQL Server Express con **Database Engine Services**. SSMS solo administra el servidor; no lo instala.
+3. En SSMS conéctate a la misma instancia y ejecuta `database/01_create_database.sql`.
+4. En la app usa **Probar conexión**. La prueba indica por separado si no encuentra la instancia o si falta la base `NexCodeSales`.
+
+La instancia escogida se guarda en la configuración local del usuario y se vuelve a usar en el siguiente inicio.
 
 NexCode Sales es una aplicación de consola en C# para explorar las operaciones básicas de una tienda: consultar productos y existencias, agregar productos y registrar ventas.
 
