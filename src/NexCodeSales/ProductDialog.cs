@@ -1,3 +1,5 @@
+using NexCodeSales.Models;
+
 namespace NexCodeSales;
 
 internal sealed class ProductDialog : Form
@@ -11,10 +13,12 @@ internal sealed class ProductDialog : Form
     internal string Category => _category.Text.Trim();
     internal decimal Price => _price.Value;
     internal int Stock => (int)_stock.Value;
+    internal int? ExistingProductId { get; }
 
-    internal ProductDialog()
+    internal ProductDialog(Product? product = null)
     {
-        Text = "Agregar producto";
+        ExistingProductId = product?.Id;
+        Text = product is null ? "Agregar producto" : "Editar producto";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = false;
@@ -27,8 +31,15 @@ internal sealed class ProductDialog : Form
         AddRow(layout, 1, "Categoría", _category);
         AddRow(layout, 2, "Precio (Bs)", _price);
         AddRow(layout, 3, "Stock", _stock);
+        if (product is not null)
+        {
+            _name.Text = product.Name;
+            _category.Text = product.Category;
+            _price.Value = Math.Max(_price.Minimum, Math.Min(_price.Maximum, product.Price));
+            _stock.Value = Math.Min(_stock.Maximum, product.Stock);
+        }
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill };
-        var save = new Button { Text = "Guardar", DialogResult = DialogResult.None, AutoSize = true };
+        var save = new Button { Text = product is null ? "Guardar producto" : "Guardar cambios", DialogResult = DialogResult.None, AutoSize = true };
         var cancel = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, AutoSize = true };
         save.Click += (_, _) =>
         {
