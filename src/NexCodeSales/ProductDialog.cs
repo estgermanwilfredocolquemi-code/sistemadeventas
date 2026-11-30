@@ -1,0 +1,58 @@
+namespace NexCodeSales;
+
+internal sealed class ProductDialog : Form
+{
+    private readonly TextBox _name = new();
+    private readonly TextBox _category = new();
+    private readonly NumericUpDown _price = new() { DecimalPlaces = 2, Maximum = 10000000, Minimum = 0.01m, Value = 1, Width = 180 };
+    private readonly NumericUpDown _stock = new() { Maximum = 1000000, Minimum = 0, Width = 180 };
+
+    internal string ProductName => _name.Text.Trim();
+    internal string Category => _category.Text.Trim();
+    internal decimal Price => _price.Value;
+    internal int Stock => (int)_stock.Value;
+
+    internal ProductDialog()
+    {
+        Text = "Agregar producto";
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        StartPosition = FormStartPosition.CenterParent;
+        MinimizeBox = false;
+        MaximizeBox = false;
+        ClientSize = new Size(420, 260);
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 2, RowCount = 5 };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        AddRow(layout, 0, "Nombre", _name);
+        AddRow(layout, 1, "Categoría", _category);
+        AddRow(layout, 2, "Precio (Bs)", _price);
+        AddRow(layout, 3, "Stock", _stock);
+        var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill };
+        var save = new Button { Text = "Guardar", DialogResult = DialogResult.None, AutoSize = true };
+        var cancel = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, AutoSize = true };
+        save.Click += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(ProductName) || string.IsNullOrWhiteSpace(Category))
+            {
+                MessageBox.Show(this, "Completa el nombre y la categoría.", "Datos requeridos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            DialogResult = DialogResult.OK;
+            Close();
+        };
+        buttons.Controls.Add(save);
+        buttons.Controls.Add(cancel);
+        layout.Controls.Add(buttons, 0, 4);
+        layout.SetColumnSpan(buttons, 2);
+        Controls.Add(layout);
+        AcceptButton = save;
+        CancelButton = cancel;
+    }
+
+    private static void AddRow(TableLayoutPanel layout, int row, string label, Control input)
+    {
+        input.Dock = DockStyle.Fill;
+        layout.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left }, 0, row);
+        layout.Controls.Add(input, 1, row);
+    }
+}
