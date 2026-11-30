@@ -1,52 +1,36 @@
-# Arquitectura del programa
+# Arquitectura de la aplicación
 
 ## Componentes actuales
 
-La aplicación usa C# y .NET 10. `Program.cs` define los modelos sencillos de producto, cliente y usuario, carga los datos demostrativos, presenta los menús y realiza las operaciones.
+NexCode Sales es una aplicación de escritorio Windows Forms en C#/.NET 10. La interfaz, los modelos y el acceso a SQL Server están separados en archivos distintos.
 
-| Componente | Ubicación | Responsabilidad actual |
+| Componente | Ubicación | Responsabilidad |
 | --- | --- | --- |
-| Punto de entrada y menús | `src/NexCodeSales/Program.cs` | Muestra opciones y dirige la interacción de consola |
-| Producto | `Program.cs`, clase `Producto` | Mantiene identificador, nombre, categoría, proveedor, precio y stock |
-| Cliente | `Program.cs`, clase `Cliente` | Mantiene identificador y datos de contacto de ejemplo |
-| Usuario | `Program.cs`, clase `Usuario` | Muestra nombre y rol de los usuarios de ejemplo |
-| Colecciones en memoria | `Program.cs` | Conserva productos, clientes, usuarios y totales durante la sesión |
-| Solución | `NexCodeSales.slnx` | Agrupa el proyecto ejecutable |
+| Inicio | `src/NexCodeSales/Program.cs` | Inicializa Windows Forms y abre la ventana principal |
+| Interfaz y navegación | `src/NexCodeSales/MainForm.cs` | Páginas, paneles, consultas, acciones y estado de conexión |
+| Formularios | `ProductDialog.cs`, `CustomerDialog.cs`, `SaleDialog.cs`, `ConnectionSetupDialog.cs` | Alta/edición de registros, carrito y configuración de SQL |
+| Modelos | `src/NexCodeSales/Models/` | Representa productos, clientes y líneas de venta |
+| Acceso a datos | `src/NexCodeSales/Data/SalesRepository.cs` | Consultas, altas, modificaciones, reportes y registro de ventas |
+| Configuración SQL | `src/NexCodeSales/Data/Database.cs` | Cadena de conexión, prueba de conexión y ajuste local |
+| Imágenes | `src/NexCodeSales/Data/ProductImageStorage.cs` | Copia imágenes elegidas y crea miniaturas |
+| Esquema inicial | `database/01_create_database.sql` | Crea la base de datos y carga datos de muestra |
 
-## Diseño de datos relacionado
+## Persistencia actual
 
-El modelo relacional de SQL Server del Hito 3 se describe en [modelo-de-datos.md](modelo-de-datos.md). Es un diseño separado del programa actual: no existe acceso a datos, configuración de conexión ni inicialización de SQL Server en el código. El script recibido se conserva como antecedente no canónico en database/legacy/ y no se usa durante la ejecución.
+La aplicación se conecta a SQL Server. El script de instalación define las tablas `Products`, `Customers`, `Sales` y `SaleDetails`. El esquema académico de 17 tablas descrito en [modelo-de-datos.md](modelo-de-datos.md) es una propuesta independiente y todavía no está integrado.
 
-## Flujo de ejecución
+La cadena predeterminada usa autenticación integrada de Windows y la instancia `.\SQLEXPRESS`. La instancia se puede elegir desde la aplicación. Las imágenes seleccionadas por el usuario se guardan bajo el perfil local de Windows; las imágenes incluidas con el proyecto se empaquetan con la aplicación.
 
-```mermaid
-flowchart LR
-    Inicio[Inicio] --> Carga[Datos de ejemplo]
-    Carga --> Menu[Menú de consola]
-    Menu --> Producto[Consultar o agregar productos]
-    Menu --> Inventario[Consultar existencias]
-    Menu --> Venta[Validar venta y descontar stock]
-    Menu --> Reporte[Consultar total de sesión]
-    Producto --> Menu
-    Inventario --> Menu
-    Venta --> Menu
-    Reporte --> Menu
-    Menu -->|Salir| Fin[Fin de sesión]
-    Fin -. estado en memoria se pierde .-> Carga
-```
+## Flujo de una venta
 
-## Decisiones y límites
+1. La interfaz construye un carrito y evita agregar una cantidad mayor que el stock cargado.
+2. El repositorio abre una transacción SQL y vuelve a comprobar precio y existencias.
+3. Inserta la cabecera y los detalles de venta y descuenta las existencias.
+4. Confirma todo en una sola transacción; si una operación falla, revierte los cambios.
 
-- Se conserva la aplicación de consola recibida como base del trabajo.
-- La presentación, las reglas y el almacenamiento están reunidos en un archivo; separar estas responsabilidades es una mejora futura.
-- El stock se modifica solo en memoria y solo durante la ejecución actual.
-- El código usa `double` para representar precios; antes de ampliar las operaciones conviene acordar una representación decimal y el redondeo.
-- Los menús por rol no sustituyen un mecanismo de inicio de sesión ni autorizan operaciones.
+## Límites y evolución
 
-## Evolución sugerida
-
-1. Robustecer la lectura de datos y los mensajes de error.
-2. Separar menús, reglas de venta y modelos en componentes claros.
-3. Diseñar la persistencia y la seguridad como decisiones futuras, con alcance aprobado por el equipo.
-4. Agregar pruebas automatizadas para stock, cantidades y totales después de acordar los casos.
-
+- Los perfiles Administrador, Vendedor y Cliente solo cambian las vistas. No hay autenticación ni autorización técnica.
+- No se han implementado proveedores, promociones, preventas, devoluciones ni facturas.
+- No existe una suite automatizada de pruebas. Conviene agregar pruebas para validación de productos, conexión y transacciones de venta.
+- El proyecto usa Windows Forms y su compilación automatizada debe ejecutarse en Windows.

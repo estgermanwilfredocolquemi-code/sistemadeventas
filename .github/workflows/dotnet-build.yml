@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Windows Forms requiere un sistema Windows para compilar y ejecutar.
+    runs-on: windows-latest
     steps:
       - name: Obtener el código
         uses: actions/checkout@v6

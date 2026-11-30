@@ -2,35 +2,27 @@
 
 ## Visión
 
-NexCode Sales es un prototipo de consola para apoyar las tareas diarias de una tienda: revisar el catálogo, conocer las existencias y registrar ventas sencillas.
-
-## Problema que aborda
-
-El programa reúne en un solo flujo de consola la consulta de productos y existencias y una operación de venta. Permite mostrar cómo cambia el stock después de vender un producto.
+NexCode Sales es una aplicación académica de escritorio para consultar inventario, administrar productos y clientes y registrar ventas mediante una interfaz Windows Forms.
 
 ## Usuarios objetivo
 
-- **Administrador:** consulta usuarios de ejemplo y revisa las funciones previstas para su rol.
-- **Vendedor:** consulta productos y clientes y registra una venta.
-- **Cliente:** consulta una lista demostrativa de clientes.
-- **Estudiante o desarrollador:** ejecuta el prototipo y lo amplía para el curso.
+- Personal de tienda que necesita consultar catálogo e inventario y registrar ventas.
+- Clientes de demostración que consultan el catálogo y un historial asociado a un cliente seleccionado.
+- Estudiantes y desarrolladores que amplían el prototipo.
 
 ## Alcance implementado
 
-La aplicación carga productos, clientes y usuarios demostrativos. Permite listar esos elementos, agregar productos durante la sesión, consultar el estado del inventario, registrar la venta de un producto y mostrar un total acumulado de la sesión.
+La aplicación usa SQL Server para persistir productos, clientes y ventas. Permite consultar, agregar y editar productos y clientes; registrar ventas con varios productos; consultar historial e indicadores; configurar la conexión a SQL Server; y asociar imágenes al catálogo.
 
-## Modelo de datos del Hito 3
-
-El equipo documentó un diseño relacional final para SQL Server. Ese diseño es una entrega académica independiente: no está conectado a la aplicación y no cambia el alcance implementado descrito arriba. Su estado y las diferencias del SQL recibido se detallan en [modelo-de-datos.md](modelo-de-datos.md).
+La base utilizada por la aplicación contiene las tablas `Products`, `Customers`, `Sales` y `SaleDetails`, definidas en `database/01_create_database.sql`.
 
 ## Fuera del alcance actual
 
-La aplicación no conserva cambios al cerrar, no incluye interfaz gráfica o web, no implementa inicio de sesión, no permite una venta con varios productos y no ofrece mantenimiento completo de todos los catálogos. Estas funciones deben priorizarse en el equipo antes de planificar su desarrollo.
+Los perfiles Administrador, Vendedor y Cliente no autentican ni autorizan usuarios. La aplicación no implementa administración de proveedores, promociones, preventas, devoluciones, facturas ni auditoría de bajas. El modelo académico de 17 tablas documentado para el Hito 3 todavía no está conectado a la aplicación.
 
 ## Criterios para continuar
 
-- Una persona puede compilar y ejecutar el programa siguiendo el manual.
-- Cada requisito indica si está implementado o propuesto.
-- Cada cambio de comportamiento describe cómo se comprueba.
-- Las responsabilidades y fechas propuestas se ratifican por el equipo antes de tratarlas como compromisos.
-
+- La solución restaura y compila en un runner Windows.
+- Se verifican las operaciones con una instancia de prueba SQL Server.
+- Las pruebas automatizadas cubren reglas de venta, inventario y errores de conexión.
+- Se implementa autenticación y autorización antes de usar datos personales o de negocio reales.
