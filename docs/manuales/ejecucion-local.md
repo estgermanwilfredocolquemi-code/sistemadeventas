@@ -2,33 +2,47 @@
 
 ## Requisitos
 
+- Windows 10 u 11.
 - SDK de .NET 10 instalado y disponible en `PATH`.
-- Git si clonaste el repositorio.
+- Motor de SQL Server 2019 o posterior (Express o Developer sirven para desarrollo).
+- SSMS para ejecutar el script de instalación de la base de datos.
+- Git para clonar el repositorio.
 
-## Ejecutar
+## Preparar SQL Server
 
-Desde la raíz:
+1. Inicia la instancia que usarás. La configuración inicial de la aplicación apunta a `.SQLEXPRESS`.
+2. En SSMS, conéctate a esa misma instancia.
+3. Abre y ejecuta `database/01_create_database.sql`. El script crea `NexCodeSales`, las tablas utilizadas por la aplicación y datos de ejemplo.
+4. Si utilizas otra instancia, la aplicación permite seleccionarla y probarla en **Conexión SQL**.
 
-```bash
+## Restaurar, compilar y ejecutar
+
+Desde la raíz del repositorio:
+
+```powershell
 dotnet --version
 dotnet restore NexCodeSales.slnx
+dotnet build NexCodeSales.slnx --configuration Release
 dotnet run --project src/NexCodeSales/NexCodeSales.csproj
 ```
 
-El programa muestra el menú principal. Escribe el número de una opción y presiona Enter. La venta de ejemplo permite elegir un producto y una cantidad; el programa valida el stock antes de registrar la operación.
+La aplicación es Windows Forms y requiere Windows para ejecutarse. SQL Server debe estar iniciado y la base de datos creada antes de abrirla.
 
-## Compilar
+## Configurar una cadena de conexión alternativa
 
-```bash
-dotnet build NexCodeSales.slnx --configuration Release
+La aplicación usa autenticación integrada de Windows por defecto. Para la sesión actual de PowerShell, puedes definir `NEXCODE_SQLSERVER` antes de ejecutar:
+
+```powershell
+$env:NEXCODE_SQLSERVER = "Server=.\SQLEXPRESS;Database=NexCodeSales;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;"
+dotnet run --project src/NexCodeSales/NexCodeSales.csproj
 ```
 
-## Notas sobre la sesión
-
-Los datos cargados son demostrativos y viven en memoria. Al cerrar el programa, los productos agregados, existencias modificadas y totales de ventas vuelven a su estado inicial al abrirlo de nuevo.
+No guardes contraseñas en el repositorio. Si configuras autenticación SQL, protege la cadena y evita compartirla.
 
 ## Problemas comunes
 
-- `dotnet` no reconocido: instala el SDK de .NET 10 y abre una terminal nueva.
-- SDK no compatible: confirma la versión con `dotnet --list-sdks`.
-- Entrada inválida cierra una opción: vuelve a iniciar y reporta los pasos en un Issue; el manejo de entrada se irá endureciendo.
+- **No se encuentra `dotnet`:** instala el SDK de .NET 10 y abre una terminal nueva.
+- **SDK incompatible:** revisa las versiones instaladas con `dotnet --list-sdks`.
+- **Error de conexión SQL 40:** confirma que el servicio del motor está activo, que el nombre de instancia coincide con el de SSMS y que el script se ejecutó en esa misma instancia. SSMS por sí solo no instala ni inicia el motor.
+- **No existe `NexCodeSales`:** ejecuta `database/01_create_database.sql` en la instancia seleccionada y vuelve a probar la conexión.
+- **Falla la compilación en CI:** revisa que GitHub Actions use un runner Windows para el proyecto Windows Forms.
