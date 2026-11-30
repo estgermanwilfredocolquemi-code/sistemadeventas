@@ -1,5 +1,36 @@
 # Sistema de Ventas NexCode Sales
 
+## Actualización: versión Windows Forms y SQL Server (30-11-2026)
+
+Este bloque describe la versión actual del proyecto. Las secciones posteriores conservan la documentación original del prototipo de consola y sirven como referencia de su estado anterior.
+
+NexCode Sales ahora cuenta con una interfaz de escritorio **Windows Forms** y persistencia en **SQL Server**. Permite consultar y agregar productos y clientes, registrar una venta y consultar un resumen. El registro de una venta guarda cabecera y detalle, valida existencias y descuenta stock dentro de una transacción.
+
+### Requisitos actuales
+
+- Windows 10/11 y SDK de .NET 10.
+- SQL Server local (Developer, Express o instancia compatible).
+- SQL Server Management Studio para preparar la base de datos.
+
+### Preparar la base de datos y ejecutar
+
+1. Ejecuta [database/01_create_database.sql](database/01_create_database.sql) en SSMS conectado a tu instancia. Crea `NexCodeSales`, las tablas y datos de muestra.
+2. La cadena predeterminada usa Windows Authentication y la instancia `localhost`. Si usas otra instancia, configura `NEXCODE_SQLSERVER` antes de iniciar, por ejemplo:
+
+```powershell
+$env:NEXCODE_SQLSERVER = "Server=.\\SQLEXPRESS;Database=NexCodeSales;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;"
+```
+
+3. Desde la raíz del repositorio, ejecuta:
+
+```powershell
+dotnet restore src/NexCodeSales/NexCodeSales.csproj
+dotnet run --project src/NexCodeSales/NexCodeSales.csproj
+```
+
+La app necesita que SQL Server esté iniciado y que el script se haya ejecutado. El proyecto referencia `Microsoft.Data.SqlClient` para conectar C# con SQL Server.
+
+
 NexCode Sales es una aplicación de consola en C# para explorar las operaciones básicas de una tienda: consultar productos y existencias, agregar productos y registrar ventas.
 
 ## Estado actual
