@@ -10,7 +10,7 @@
 
 ## Preparar SQL Server
 
-1. Inicia la instancia que usarás. La configuración inicial de la aplicación apunta a `.SQLEXPRESS`.
+1. Inicia la instancia que usarás. La configuración inicial de la aplicación apunta a `.\SQLEXPRESS`.
 2. En SSMS, conéctate a esa misma instancia.
 3. Abre y ejecuta `database/01_create_database.sql`. El script crea `NexCodeSales`, las tablas utilizadas por la aplicación y datos de ejemplo.
 4. Si utilizas otra instancia, la aplicación permite seleccionarla y probarla en **Conexión SQL**.
