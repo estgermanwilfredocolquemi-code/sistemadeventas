@@ -19,7 +19,7 @@ NexCode Sales es una aplicación de escritorio Windows Forms en C#/.NET 10. La i
 
 La aplicación se conecta a SQL Server. El script de instalación define las tablas `Products`, `Customers`, `Sales` y `SaleDetails`. El esquema académico de 17 tablas descrito en [modelo-de-datos.md](modelo-de-datos.md) es una propuesta independiente y todavía no está integrado.
 
-La cadena predeterminada usa autenticación integrada de Windows y la instancia `.SQLEXPRESS`. La instancia se puede elegir desde la aplicación. Las imágenes seleccionadas por el usuario se guardan bajo el perfil local de Windows; las imágenes incluidas con el proyecto se empaquetan con la aplicación.
+La cadena predeterminada usa autenticación integrada de Windows y la instancia `.\SQLEXPRESS`. La instancia se puede elegir desde la aplicación. Las imágenes seleccionadas por el usuario se guardan bajo el perfil local de Windows; las imágenes incluidas con el proyecto se empaquetan con la aplicación.
 
 ## Flujo de una venta
 
