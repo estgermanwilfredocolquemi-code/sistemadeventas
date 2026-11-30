@@ -31,7 +31,6 @@ dotnet run --project src/NexCodeSales/NexCodeSales.csproj
 La app necesita que SQL Server esté iniciado y que el script se haya ejecutado. El proyecto referencia `Microsoft.Data.SqlClient` para conectar C# con SQL Server.
 
 
-
 ### Perfiles y funciones añadidas
 
 - **Administrador:** panel de control con accesos al catálogo, clientes, ventas e indicadores. En esta versión el perfil es una vista; todavía no hay inicio de sesión ni permisos por cuenta.
@@ -41,7 +40,7 @@ La app necesita que SQL Server esté iniciado y que el script se haya ejecutado.
 
 ### Si aparece el error de conexión 40
 
-Ese mensaje significa que el nombre de instancia no responde o que el servicio SQL Server está detenido. En la ventana **Conexión SQL** prueba `.\\SQLEXPRESS`, `(localdb)\\MSSQLLocalDB` o `localhost`.
+Ese mensaje significa que el nombre de instancia no responde o que el servicio SQL Server está detenido. En la ventana **Conexión SQL** prueba `.\SQLEXPRESS`, `(localdb)\MSSQLLocalDB` o `localhost`.
 
 1. Abre `services.msc` y confirma que el servicio de tu instancia, por ejemplo **SQL Server (SQLEXPRESS)**, esté iniciado.
 2. Si no existe ese servicio, instala SQL Server Express con **Database Engine Services**. SSMS solo administra el servidor; no lo instala.
