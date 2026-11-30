@@ -12,7 +12,7 @@ internal sealed class ProductDialog : Form
     private readonly PictureBox _preview = new() { Width = 82, Height = 64, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.FromArgb(245, 247, 251) };
     internal string ImagePath { get; private set; } = "";
 
-    internal string ProductName => _name.Text.Trim();
+    internal string ItemName => _name.Text.Trim();
     internal string Category => _category.Text.Trim();
     internal decimal Price => _price.Value;
     internal int Stock => (int)_stock.Value;
@@ -57,7 +57,7 @@ internal sealed class ProductDialog : Form
         var cancel = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, AutoSize = true };
         save.Click += (_, _) =>
         {
-            if (string.IsNullOrWhiteSpace(ProductName) || string.IsNullOrWhiteSpace(Category))
+            if (string.IsNullOrWhiteSpace(ItemName) || string.IsNullOrWhiteSpace(Category))
             {
                 MessageBox.Show(this, "Completa el nombre y la categoría.", "Datos requeridos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;

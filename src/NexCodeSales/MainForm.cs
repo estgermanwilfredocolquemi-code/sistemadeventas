@@ -466,7 +466,7 @@ internal sealed class MainForm : Form
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            await Task.Run(() => _repository.AddProduct(dialog.ProductName, dialog.Category, dialog.Price, dialog.Stock, dialog.ImagePath));
+            await Task.Run(() => _repository.AddProduct(dialog.ItemName, dialog.Category, dialog.Price, dialog.Stock, dialog.ImagePath));
             await LoadProductsAsync(); await LoadDashboardAsync();
             SetStatus("Producto guardado correctamente.");
         }
@@ -486,7 +486,7 @@ internal sealed class MainForm : Form
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            await Task.Run(() => _repository.UpdateProduct(id, dialog.ProductName, dialog.Category, dialog.Price, dialog.Stock, dialog.ImagePath));
+            await Task.Run(() => _repository.UpdateProduct(id, dialog.ItemName, dialog.Category, dialog.Price, dialog.Stock, dialog.ImagePath));
             await LoadProductsAsync(); await LoadDashboardAsync();
             SetStatus("Producto actualizado correctamente.");
         }
@@ -624,11 +624,12 @@ internal sealed class MainForm : Form
     private static void SetProductTable(DataGridView grid, IEnumerable<Product> products)
     {
         grid.DataSource = ProductRows(products);
-        if (grid.Columns.Contains("Foto"))
+        var photoColumn = grid.Columns["Foto"];
+        if (photoColumn is not null)
         {
-            grid.Columns["Foto"].Width = 88;
-            grid.Columns["Foto"].AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            if (grid.Columns["Foto"] is DataGridViewImageColumn imageColumn)
+            photoColumn.Width = 88;
+            photoColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            if (photoColumn is DataGridViewImageColumn imageColumn)
                 imageColumn.ImageLayout = DataGridViewImageCellLayout.Zoom;
         }
     }
