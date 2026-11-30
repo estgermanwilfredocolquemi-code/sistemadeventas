@@ -18,7 +18,7 @@ NexCode Sales ahora cuenta con una interfaz de escritorio **Windows Forms** y pe
 2. La cadena predeterminada usa Windows Authentication y la instancia `localhost`. Si usas otra instancia, configura `NEXCODE_SQLSERVER` antes de iniciar, por ejemplo:
 
 ```powershell
-$env:NEXCODE_SQLSERVER = "Server=.\\SQLEXPRESS;Database=NexCodeSales;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;"
+$env:NEXCODE_SQLSERVER = "Server=.\SQLEXPRESS;Database=NexCodeSales;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;"
 ```
 
 3. Desde la raíz del repositorio, ejecuta:
