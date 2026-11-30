@@ -171,3 +171,4 @@ internal sealed class SaleDialog : Form
         return button;
     }
 }
+

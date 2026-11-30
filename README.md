@@ -1,142 +1,166 @@
-# Sistema de Ventas NexCode Sales
+# NexCode Sales — Windows Forms + SQL Server
 
-## Actualización: versión Windows Forms y SQL Server (30-11-2026)
+## Actualización: perfiles, ventas y solución de conexión
 
-Este bloque describe la versión actual del proyecto. Las secciones posteriores conservan la documentación original del prototipo de consola y sirven como referencia de su estado anterior.
+La versión ampliada añade espacios para **Administrador**, **Vendedor** y **Cliente**, una ventana moderna con navegación lateral y panel de indicadores, búsquedas y edición de productos y clientes, historial de ventas, catálogo para clientes y ventas con varios productos. El perfil del vendedor puede registrar ventas; el portal del cliente permite consultar catálogo e historial asociado a un cliente elegido.
 
-NexCode Sales ahora cuenta con una interfaz de escritorio **Windows Forms** y persistencia en **SQL Server**. Permite consultar y agregar productos y clientes, registrar una venta y consultar un resumen. El registro de una venta guarda cabecera y detalle, valida existencias y descuenta stock dentro de una transacción.
+La selección de perfil todavía es visual: esta versión no incluye cuentas, contraseñas ni autorización por usuario. La administración de proveedores, promociones, preventas, impresión de facturas y eliminación con auditoría siguen como mejoras futuras.
 
-### Requisitos actuales
+### Si aparece el error de conexión 40
 
-- Windows 10/11 y SDK de .NET 10.
-- SQL Server local (Developer, Express o instancia compatible).
-- SQL Server Management Studio para preparar la base de datos.
+El error de la captura indica que SQL Server no encontró la instancia indicada o que el servicio no está iniciado. La app ahora muestra **Conexión SQL** para probar las instancias `.\SQLEXPRESS`, `(localdb)\MSSQLLocalDB` y `localhost`; elige la que exista en tu equipo.
 
-### Preparar la base de datos y ejecutar
+1. En Windows abre **Servicios** (`services.msc`) y revisa que **SQL Server (SQLEXPRESS)** o tu instancia esté en estado **En ejecución**.
+2. Si no aparece ese servicio, instala SQL Server Express con **Database Engine Services**. SSMS por sí solo es solo la herramienta de administración.
+3. En SSMS conéctate a la instancia que elegiste y ejecuta `database/01_create_database.sql`.
+4. En la app pulsa **Probar conexión**. Debe indicar tanto que la instancia responde como que existe `NexCodeSales`.
 
-1. Ejecuta [database/01_create_database.sql](database/01_create_database.sql) en SSMS conectado a tu instancia. Crea `NexCodeSales`, las tablas y datos de muestra.
-2. La conexión inicial usa Windows Authentication e intenta con `.\SQLEXPRESS`. Desde la app puedes probar otra instancia y guardar la opción. Si usas otra instancia, configura `NEXCODE_SQLSERVER` antes de iniciar, por ejemplo:
+La aplicación intenta inicialmente conectarse a `.\SQLEXPRESS` con autenticación de Windows. También puedes usar `localhost` si instalaste una instancia predeterminada. La opción que guardes en la ventana de conexión se conserva para el próximo inicio.
+
+Aplicación académica de ventas e inventario en C# Windows Forms. Productos, clientes y ventas se guardan en SQL Server.
+
+## Requisitos
+
+- Windows 10/11
+- .NET 10 SDK
+- SQL Server 2019 o posterior, o SQL Server Express/Developer
+- SQL Server Management Studio (SSMS) para ejecutar el script inicial
+
+## Preparar la base de datos
+
+1. Abre `database/01_create_database.sql` en SSMS.
+2. Conéctate a tu instancia local de SQL Server y ejecuta el script. Crea la base `NexCodeSales`, sus tablas y registros de muestra.
+3. La conexión predeterminada usa Windows Authentication con la instancia `.\SQLEXPRESS`; la pantalla **Conexión SQL** permite elegir otra instancia y guarda la selección.
+
+Si tu instancia es distinta, configura antes de iniciar la aplicación la variable de entorno `NEXCODE_SQLSERVER`, por ejemplo:
 
 ```powershell
 $env:NEXCODE_SQLSERVER = "Server=.\SQLEXPRESS;Database=NexCodeSales;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;"
 ```
 
-3. Desde la raíz del repositorio, ejecuta:
+Para autenticación SQL, establece una cadena de conexión con `User ID` y `Password` en esa variable. No guardes credenciales en el código ni las subas al repositorio.
+
+## Ejecutar
 
 ```powershell
 dotnet restore src/NexCodeSales/NexCodeSales.csproj
 dotnet run --project src/NexCodeSales/NexCodeSales.csproj
 ```
 
-La app necesita que SQL Server esté iniciado y que el script se haya ejecutado. El proyecto referencia `Microsoft.Data.SqlClient` para conectar C# con SQL Server.
+La ventana permite consultar y agregar productos, consultar y agregar clientes, registrar una venta y ver un resumen. Registrar una venta inserta el encabezado y detalle y descuenta el inventario dentro de una transacción.
 
+## Estructura
 
-### Perfiles y funciones añadidas
+- `src/NexCodeSales/MainForm.cs`: ventanas, controles y eventos de Windows Forms.
+- `src/NexCodeSales/Data/SalesRepository.cs`: consultas parametrizadas, transacción de venta y acceso a SQL Server.
+- `database/01_create_database.sql`: esquema y datos de muestra.
 
-- **Administrador:** panel de control con accesos al catálogo, clientes, ventas e indicadores. En esta versión el perfil es una vista; todavía no hay inicio de sesión ni permisos por cuenta.
-- **Vendedor:** búsqueda de productos, consulta de stock y registro de una venta con varios artículos.
-- **Cliente:** consulta del catálogo y del historial asociado al cliente seleccionado.
-- Productos y clientes pueden agregarse y editarse. El historial muestra ventas recientes, cantidad de artículos y total.
+La app requiere que SQL Server esté activo y que el script inicial se haya ejecutado antes de abrirla.
 
-### Si aparece el error de conexión 40
+## Estado técnico actualizado — Windows Forms + SQL Server
 
-Ese mensaje significa que el nombre de instancia no responde o que el servicio SQL Server está detenido. En la ventana **Conexión SQL** prueba `.\SQLEXPRESS`, `(localdb)\MSSQLLocalDB` o `localhost`.
+### Qué contiene esta versión
 
-1. Abre `services.msc` y confirma que el servicio de tu instancia, por ejemplo **SQL Server (SQLEXPRESS)**, esté iniciado.
-2. Si no existe ese servicio, instala SQL Server Express con **Database Engine Services**. SSMS solo administra el servidor; no lo instala.
-3. En SSMS conéctate a la misma instancia y ejecuta `database/01_create_database.sql`.
-4. En la app usa **Probar conexión**. La prueba indica por separado si no encuentra la instancia o si falta la base `NexCodeSales`.
+El proyecto ejecutable está en `src/NexCodeSales`. Es una aplicación de escritorio en C#/.NET 10 con una pantalla de inicio y navegación para productos, clientes, ventas, reportes y vistas de administrador, vendedor y cliente. Los roles son pantallas de demostración; no hay cuentas, contraseñas ni permisos de seguridad.
 
-La instancia escogida se guarda en la configuración local del usuario y se vuelve a usar en el siguiente inicio.
+- **Catálogo variado:** 18 productos de computación, accesorios, audio, telefonía, redes, oficina y videojuegos, preparados como datos iniciales sin duplicarlos al volver a ejecutar el SQL.
+- **Imágenes:** cada producto de muestra tiene una ilustración local propia en `src/NexCodeSales/Assets/Products`. El administrador puede seleccionar una fotografía PNG, JPG, WEBP o BMP al crear o editar productos; se copia a la carpeta local del usuario y queda asociada al registro.
+- **Inventario:** búsqueda por nombre o categoría, edición de nombre, precio, categoría, stock e imagen; indicadores de stock disponible, bajo o agotado.
+- **Clientes:** alta, edición, directorio e historial de compras por cliente.
+- **Ventas:** carrito con varios productos; el precio y el stock se vuelven a comprobar en SQL al guardar. Cabecera, detalle y descuento de existencias se confirman en una sola transacción.
+- **Paneles por perfil:** administrador con indicadores y gestión, vendedor con catálogo y registro de ventas, cliente con catálogo e historial. La selección del perfil no autentica al usuario.
+- **Conexión:** ventana para elegir y probar ` .\SQLEXPRESS`, `(localdb)\MSSQLLocalDB` o `localhost`. La instancia elegida se guarda en `%LocalAppData%\NexCodeSales\settings.json`.
 
-NexCode Sales es una aplicación de consola en C# para explorar las operaciones básicas de una tienda: consultar productos y existencias, agregar productos y registrar ventas.
+### Archivos principales
 
-## Estado actual
-
-El código fuente proviene del proyecto incluido en `sistema de ventas.rar`. Se organizó bajo `src/NexCodeSales` y se conservó su comportamiento principal. La aplicación es un prototipo académico: mantiene sus datos en memoria mientras está abierta.
-
-## Quiénes lo usan
-
-- **Administrador:** consulta usuarios de ejemplo y ve las funciones previstas para su rol.
-- **Vendedor:** consulta productos y clientes, y registra ventas.
-- **Cliente:** consulta la lista de clientes de ejemplo.
-- **Desarrollador:** compila y continúa el prototipo.
-
-## Funciones implementadas
-
-- Menú de consola con opciones para administrador, vendedor, cliente, productos, inventario, ventas, reportes y salida.
-- Lista inicial de tres productos, un cliente y dos usuarios de muestra.
-- Consulta de productos, clientes e inventario.
-- Alta de productos durante la sesión.
-- Registro de una venta de un producto, validación de cantidad y descuento del stock disponible.
-- Reporte del total acumulado de ventas y conteos de productos, clientes y usuarios.
-- Clasificación de inventario: sin stock, stock bajo (cinco unidades o menos) y disponible.
-
-## Límites conocidos
-
-- Productos, clientes, usuarios, existencias y ventas se reinician al cerrar la aplicación.
-- Cada venta contiene un solo producto.
-- Los datos de ejemplo y las operaciones son demostrativos.
-- El menú presenta opciones por rol, pero no hay inicio de sesión ni verificación de permisos.
-- La administración completa de usuarios, clientes, proveedores, promociones y reportes detallados sigue pendiente.
-- La lógica y los menús están concentrados en `Program.cs`; separar responsabilidades es una mejora futura.
-
-## Equipo
-
-Las responsabilidades son una propuesta tomada del material de planificación del equipo y deben ratificarse antes de asignarlas como cargos permanentes.
-
-| Integrante | Responsabilidad propuesta |
+| Archivo | Responsabilidad |
 | --- | --- |
-| Colque Mita German Wilfredo | Coordinación y análisis |
-| Pozo Teran Axel Erwin | Diseño técnico |
-| García Limachi Paola Andrea | Reglas de negocio y validación |
-| Fernanda Jarjury Andreia | Documentación y pruebas |
+| `src/NexCodeSales/MainForm.cs` | Interfaz, navegación, paneles y eventos de Windows Forms. |
+| `src/NexCodeSales/ProductDialog.cs` | Formulario de producto, validación básica y selector de imagen. |
+| `src/NexCodeSales/SaleDialog.cs` | Carrito y formulario de registro de una venta. |
+| `src/NexCodeSales/Data/SalesRepository.cs` | Consultas parametrizadas, inventario, clientes, reportes y transacción SQL. |
+| `src/NexCodeSales/Data/Database.cs` | Cadena de conexión, autenticación de Windows y ajustes locales. |
+| `src/NexCodeSales/Data/ProductImageStorage.cs` | Copia de imágenes elegidas y creación de miniaturas. |
+| `database/01_create_database.sql` | Base de datos, tablas y catálogo de muestra idempotente. |
+| `src/NexCodeSales/Assets/Products/` | Ilustraciones incluidas para el catálogo de demostración. |
 
-## Requisitos
+### Instalación desde un clon limpio
 
-- SDK de .NET 10.
-- Git para clonar y contribuir.
-- Windows, macOS o Linux con soporte para aplicaciones de consola .NET.
+1. Instala el **SDK de .NET 10** y una instancia del **motor de SQL Server**. En Windows, Express o Developer sirven para desarrollo. SSMS es una herramienta cliente y no sustituye el motor.
+2. Clona este repositorio y abre una terminal en la carpeta del proyecto.
+3. Inicia el servicio de SQL Server. En `services.msc` puede aparecer como `SQL Server (SQLEXPRESS)`; usa el nombre de la instancia que realmente esté instalada.
+4. Abre `database/01_create_database.sql` en SSMS conectado a esa instancia y ejecuta todo el script.
+5. Desde la raíz del repositorio ejecuta:
 
-## Instalar, compilar y ejecutar
+   ```powershell
+   dotnet restore src/NexCodeSales/NexCodeSales.csproj
+   dotnet build src/NexCodeSales/NexCodeSales.csproj
+   dotnet run --project src/NexCodeSales/NexCodeSales.csproj
+   ```
 
-Desde la raíz del repositorio:
+6. Si la app no encuentra la instancia, pulsa **Conexión SQL**, selecciona el nombre correcto, prueba la conexión y guarda. Usa exactamente esa misma instancia al ejecutar el SQL en SSMS.
 
-```bash
-dotnet --version
-dotnet restore NexCodeSales.slnx
-dotnet run --project src/NexCodeSales/NexCodeSales.csproj
-```
+La conexión predeterminada utiliza autenticación integrada de Windows. Para configurar otra cadena en una terminal de PowerShell (solo para esa sesión), define `NEXCODE_SQLSERVER` antes de iniciar la app. No guardes contraseñas en el repositorio.
 
-Para compilar en modo de publicación:
+### Diagnóstico del error de instancia SQL (error 40)
 
-```bash
-dotnet build NexCodeSales.slnx --configuration Release
-```
+El error 40 suele indicar un nombre de instancia incorrecto, el servicio detenido o que el motor no está instalado. Revisa en este orden:
 
-Al iniciar, el programa muestra el menú principal. Los cambios permanecen solo durante la sesión.
+1. En SSMS confirma que puedes conectarte al servidor usando el mismo nombre que introdujiste en NexCode Sales.
+2. En `services.msc`, inicia el servicio de esa instancia; si no aparece, instala SQL Server Express incluyendo **Database Engine Services**.
+3. Ejecuta `database/01_create_database.sql` en la instancia correcta.
+4. En NexCode Sales usa **Conexión SQL → Probar conexión**. Si el mensaje dice que falta `NexCodeSales`, vuelve al paso 3.
 
-## Documentación
+**No hace falta una clave de OpenAI para ejecutar la aplicación.** El catálogo usa ilustraciones propias generadas para el proyecto, almacenadas localmente; no requiere descargar fotos en tiempo de ejecución.
 
-- [Visión y alcance](docs/vision-y-alcance.md)
-- [Requisitos y su estado](docs/requisitos.md)
-- [Arquitectura del programa](docs/arquitectura.md)
-- [Modelo de datos del Hito 3 y estado de su SQL](docs/modelo-de-datos.md)
-- [Plan de trabajo propuesto](docs/planificacion/planificacion.md)
-- [Seguimiento](docs/planificacion/seguimiento.md)
-- [Diagrama de arquitectura](docs/diagramas/arquitectura.mmd)
-- [Manual de ejecución](docs/manuales/ejecucion-local.md)
-- [Equipo](docs/equipo/integrantes-y-roles.md) y [acuerdos de trabajo](docs/equipo/acuerdos-de-trabajo.md)
+### Evaluación técnica: cinco ejemplos
 
-## Base de datos
+1. **Lógica y ciclos:** `Data/SalesRepository.cs`, método `CreateSale`. Recorre las líneas del carrito, valida existencias y calcula el total. Es importante para que cada operación use precios y stock válidos.
+2. **Colecciones:** `Data/SalesRepository.cs`, `GetProducts` y `CreateSale`. Usa `List<Product>` y la colección de líneas de venta para representar el catálogo y el carrito.
+3. **Orientación a objetos:** `Models/Product.cs`, `Models/Customer.cs` y `Data/SalesRepository.cs`. Los modelos encapsulan datos del dominio y el repositorio agrupa el acceso SQL; separa la interfaz de la persistencia.
+4. **Formulario y eventos:** `ProductDialog.cs` conecta el botón de elegir fotografía con `ChooseImage` y valida nombre y categoría al guardar. `MainForm.cs` conecta botones de navegación y operaciones con eventos `Click`.
+5. **C# con SQL Server:** `Data/SalesRepository.cs`, método `CreateSale`. Usa `SqlConnection`, comandos parametrizados y transacción para guardar venta, detalles y actualización de stock de forma atómica.
 
-El modelo relacional propuesto para SQL Server y sus diferencias con el SQL recibido se describen en [modelo de datos](docs/modelo-de-datos.md). La aplicación actual todavía no se conecta a la base. El SQL recibido se conserva como referencia histórica en [database/](database/README.md).
+### Límites y siguiente trabajo recomendado
 
-## Calidad
+- Implementar autenticación, autorización por rol y contraseñas almacenadas de forma segura antes de usar datos reales.
+- Agregar bajas lógicas con auditoría, proveedores, devolución de ventas, facturas e informes exportables.
+- Ejecutar compilación y pruebas funcionales en Windows con NuGet accesible y una instancia real de SQL Server. La compilación depende de descargar `Microsoft.Data.SqlClient` desde NuGet.
+- Las ilustraciones incluidas son imágenes de muestra; al instalar, pueden reemplazarse por fotos reales desde el formulario de productos.
 
-GitHub Actions compila el proyecto en cada cambio a la rama principal y en cada pull request. No se incluye aún un proyecto de pruebas automatizadas; la compilación no sustituye las pruebas funcionales.
+## MISIÓN 02 — Evaluación de base de datos
 
-Consulta [cómo contribuir](CONTRIBUTING.md), el [registro de cambios](CHANGELOG.md), la [política de seguridad](SECURITY.md) y el aviso de [licencia](LICENSE).
+### Proyecto semestral: NexCode Sales
 
+La integración actual utiliza SQL Server. El esquema está definido en `database/01_create_database.sql`; las consultas de la aplicación están en `src/NexCodeSales/Data/SalesRepository.cs`. La matriz refleja las operaciones implementadas en este código, no una prueba contra una instancia en ejecución.
 
+| Tabla | Create | Read | Update | Delete | Observación |
+| --- | --- | --- | --- | --- | --- |
+| `Products` | Sí | Sí | Sí | Pendiente | Alta, catálogo, edición y stock; no existe borrado desde la app. |
+| `Customers` | Sí | Sí | Sí | Pendiente | Alta, directorio, edición e historial; no hay borrado desde la app. |
+| `Sales` | Sí | Sí | N/A | N/A | Se inserta la cabecera y se lee en el historial. Conviene anular con auditoría, no borrar una venta contabilizada. |
+| `SaleDetails` | Sí | Sí | N/A | N/A | Se crean detalles con la venta y se leen en el historial; no hay edición o borrado independiente. |
+
+**Operaciones implementadas en el código:** alta y consulta de productos y clientes, actualización de productos y clientes, consulta de historial y compras por cliente, indicadores y registro de venta. La venta guarda cabecera y detalles y descuenta las existencias dentro de una transacción SQL. Los comandos de escritura están parametrizados y el stock/precio se valida al confirmar.
+
+**Pendiente de validar en un servidor:** ejecutar el script desde cero en la instancia destino, repetirlo para confirmar que los datos de muestra no se duplican, probar cada alta/lectura/edición con SQL Server en ejecución y comprobar recuperación ante falta de stock o desconexión. La compilación aquí no pudo descargar el paquete NuGet por un error de autenticación SSL; por tanto, esta documentación describe el código, pero no afirma una prueba de integración exitosa en este entorno.
+
+**Mejoras de base de datos recomendadas:** crear pruebas de integración; añadir índices para historial por cliente/fecha; establecer políticas de respaldo y restauración; agregar auditoría; definir cancelación de ventas con estado y reposición controlada; reforzar validaciones de correo/teléfono; y establecer una estrategia de migraciones versionadas. No habilitar borrado físico de ventas contabilizadas.
+
+## MISIÓN 03 — Solicitud preliminar de infraestructura para Proxmox
+
+La siguiente solicitud es preliminar para revisión docente, no una autorización de despliegue. Los recursos consideran una demostración académica con pocos usuarios concurrentes; la carga debe medirse antes de producción.
+
+### Solicitud A — NexCode Sales (proyecto semestral)
+
+| Pregunta | Solicitud preliminar |
+| --- | --- |
+| Componentes a instalar | Motor SQL Server, base `NexCodeSales`, script de esquema y datos iniciales, reglas de firewall y tareas de respaldo. La app Windows Forms se instala en los equipos de administrador/vendedor/cliente; no se despliega como sitio web. |
+| Sistema operativo y software | Windows Server 2022 o 2025 x64; SQL Server 2022. SSMS puede instalarse en una estación administrativa, no es requisito del servidor. En estaciones: Windows 10/11 y .NET Desktop Runtime compatible con la compilación .NET 10. |
+| Recursos | **4 vCPU, 8 GB RAM y 100 GB SSD** para una instancia académica con DB, registros y margen de crecimiento. Reservar almacenamiento separado o destino externo para respaldos. |
+| Motor y versión | En desarrollo está preparado para Microsoft SQL Server vía `Microsoft.Data.SqlClient` 8.0.0. No se declara una versión del servidor verificada por este repositorio. Se propone SQL Server 2022; Express para práctica de baja carga o Standard si se requiere soporte/operación productiva. |
+| Conexión de usuarios | La app de escritorio se conecta al SQL Server por TCP (puerto configurado, normalmente 1433) dentro de la red autorizada. Limitar firewall a las IP/VLAN de las estaciones; usar autenticación integrada si el entorno de dominio lo permite y cifrado TLS. Nunca exponer SQL directamente a Internet. |
+| Justificación | La carga de consultas y ventas es pequeña, pero 8 GB dejan margen al sistema operativo y al motor; SSD ofrece espacio para la BD, logs y crecimiento académico. Los respaldos deben estar fuera del disco principal. |
+
+**Condición de seguridad previa:** las vistas Administrador/Vendedor/Cliente actuales no implementan autenticación ni autorización por cuenta. Antes de conectar a datos reales se deben agregar identidades, permisos por rol, auditoría, cifrado y prueba de restauración. Para una implementación con clientes fuera de la LAN, interponer una API autenticada en vez de permitir conexiones directas a SQL Server.
 

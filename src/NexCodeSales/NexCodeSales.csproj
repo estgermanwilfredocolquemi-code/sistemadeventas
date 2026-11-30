@@ -9,4 +9,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="Assets\Products\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets\Products\**\*.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets\Products\**\*.webp" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
+

@@ -91,3 +91,4 @@ internal static class Database
         return new DatabaseSettings(@".\SQLEXPRESS");
     }
 }
+

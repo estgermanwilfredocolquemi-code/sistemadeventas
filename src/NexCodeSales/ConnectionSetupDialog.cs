@@ -122,3 +122,4 @@ internal sealed class ConnectionSetupDialog : Form
         return "No se pudo conectar. Comprueba que SQL Server esté iniciado y que tu usuario de Windows tenga acceso.\n\nDetalle: " + message;
     }
 }
+

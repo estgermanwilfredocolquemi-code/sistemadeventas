@@ -63,3 +63,4 @@ internal sealed class CustomerDialog : Form
         layout.Controls.Add(input, 1, row);
     }
 }
+

@@ -9,3 +9,4 @@ public sealed class Customer
 
     public override string ToString() => Name;
 }
+

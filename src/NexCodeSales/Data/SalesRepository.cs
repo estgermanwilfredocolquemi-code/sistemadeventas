@@ -10,14 +10,14 @@ internal sealed class SalesRepository
     {
         using var connection = Database.OpenConnection();
         using var command = new SqlCommand(
-            "SELECT ProductId, Name, Category, Price, Stock FROM dbo.Products ORDER BY Name;", connection);
+            "SELECT ProductId, Name, Category, Price, Stock, ImagePath FROM dbo.Products ORDER BY Name;", connection);
         using var reader = command.ExecuteReader();
         var products = new List<Product>();
         while (reader.Read())
             products.Add(new Product
             {
                 Id = reader.GetInt32(0), Name = reader.GetString(1), Category = reader.GetString(2),
-                Price = reader.GetDecimal(3), Stock = reader.GetInt32(4)
+                Price = reader.GetDecimal(3), Stock = reader.GetInt32(4), ImagePath = reader.IsDBNull(5) ? "" : reader.GetString(5)
             });
         return products;
     }
@@ -39,30 +39,32 @@ internal sealed class SalesRepository
         return customers;
     }
 
-    internal void AddProduct(string name, string category, decimal price, int stock)
+    internal void AddProduct(string name, string category, decimal price, int stock, string imagePath)
     {
         using var connection = Database.OpenConnection();
         using var command = new SqlCommand(
-            "INSERT INTO dbo.Products (Name, Category, Price, Stock) VALUES (@name, @category, @price, @stock);", connection);
+            "INSERT INTO dbo.Products (Name, Category, Price, Stock, ImagePath) VALUES (@name, @category, @price, @stock, @imagePath);", connection);
         command.Parameters.Add("@name", SqlDbType.NVarChar, 120).Value = name;
         command.Parameters.Add("@category", SqlDbType.NVarChar, 80).Value = category;
         var priceParameter = command.Parameters.Add("@price", SqlDbType.Decimal);
         priceParameter.Precision = 12; priceParameter.Scale = 2; priceParameter.Value = price;
         command.Parameters.Add("@stock", SqlDbType.Int).Value = stock;
+        command.Parameters.Add("@imagePath", SqlDbType.NVarChar, 500).Value = string.IsNullOrWhiteSpace(imagePath) ? DBNull.Value : imagePath;
         command.ExecuteNonQuery();
     }
 
-    internal void UpdateProduct(int id, string name, string category, decimal price, int stock)
+    internal void UpdateProduct(int id, string name, string category, decimal price, int stock, string imagePath)
     {
         using var connection = Database.OpenConnection();
         using var command = new SqlCommand(
-            "UPDATE dbo.Products SET Name=@name, Category=@category, Price=@price, Stock=@stock WHERE ProductId=@id;", connection);
+            "UPDATE dbo.Products SET Name=@name, Category=@category, Price=@price, Stock=@stock, ImagePath=@imagePath WHERE ProductId=@id;", connection);
         command.Parameters.Add("@id", SqlDbType.Int).Value = id;
         command.Parameters.Add("@name", SqlDbType.NVarChar, 120).Value = name;
         command.Parameters.Add("@category", SqlDbType.NVarChar, 80).Value = category;
         var priceParameter = command.Parameters.Add("@price", SqlDbType.Decimal);
         priceParameter.Precision = 12; priceParameter.Scale = 2; priceParameter.Value = price;
         command.Parameters.Add("@stock", SqlDbType.Int).Value = stock;
+        command.Parameters.Add("@imagePath", SqlDbType.NVarChar, 500).Value = string.IsNullOrWhiteSpace(imagePath) ? DBNull.Value : imagePath;
         if (command.ExecuteNonQuery() != 1) throw new InvalidOperationException("El producto ya no existe.");
     }
 
@@ -205,3 +207,4 @@ internal sealed class SalesRepository
         return table;
     }
 }
+

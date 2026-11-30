@@ -6,3 +6,4 @@ internal sealed record SaleLine(int ProductId, string ProductName, int Quantity,
 }
 
 internal sealed record DashboardStats(int Products, int Customers, int SalesToday, decimal RevenueToday, int LowStock);
+

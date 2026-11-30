@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 8514)
-Total output lines: 639
-
 using System.Data;
 using NexCodeSales.Data;
 using NexCodeSales.Models;
@@ -187,8 +184,8 @@ internal sealed class MainForm : Form
         toolbar.Controls.AddRange([search, add, edit, refresh]);
         stack.Controls.Add(toolbar, 0, 1);
         var grid = CreateGrid();
-        grid.DataSource = ProductRows(_products);
-        search.TextChanged += (_, _) => grid.DataSource = ProductRows(_products.Where(p =>
+        SetProductTable(grid, _products);
+        search.TextChanged += (_, _) => SetProductTable(grid, _products.Where(p =>
             p.Name.Contains(search.Text, StringComparison.OrdinalIgnoreCase) || p.Category.Contains(search.Text, StringComparison.OrdinalIgnoreCase)).ToList());
         add.Click += async (_, _) => await AddProductAsync();
         edit.Click += async (_, _) => await EditProductAsync(grid);
@@ -253,7 +250,102 @@ internal sealed class MainForm : Form
         var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
         var stack = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, RowCount = 4 };
         stack.Controls.Add(PageTitle("Reportes", "Indicadores del día e historial de ventas"), 0, 0);
-        var summary = new Label { Text = "Conecta a SQL Server para cargar los indicadores.", AutoSize = true, Font = new Font("Segoe UI", 13), ForeColor = Ink, Padding = new Padding(0,…1514 tokens truncated…reateGrid();
+        var summary = new Label { Text = "Conecta a SQL Server para cargar los indicadores.", AutoSize = true, Font = new Font("Segoe UI", 13), ForeColor = Ink, Padding = new Padding(0, 20, 0, 22) };
+        stack.Controls.Add(summary, 0, 1);
+        var grid = CreateGrid();
+        grid.DataSource = EmptySalesTable();
+        grid.Height = 420;
+        stack.Controls.Add(grid, 0, 2);
+        var refresh = MakeButton("Actualizar reporte", ButtonStyle.Secondary);
+        refresh.Click += async (_, _) =>
+        {
+            await LoadDashboardStatsAsync(summary);
+            await LoadSalesAsync(grid);
+        };
+        stack.Controls.Add(refresh, 0, 3);
+        page.Controls.Add(stack);
+        _ = LoadDashboardStatsAsync(summary);
+        _ = LoadSalesAsync(grid);
+        return page;
+    }
+
+    private Control BuildAdministratorPage()
+    {
+        var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+        var stack = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, RowCount = 4 };
+        stack.Controls.Add(PageTitle("Panel del administrador", "Control general del catálogo, clientes, ventas e inventario"), 0, 0);
+        var cards = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, Padding = new Padding(0, 12, 0, 18) };
+        cards.Controls.Add(MetricCard("Acciones", "Catálogo", "productos e inventario", Color.FromArgb(125, 86, 194)));
+        cards.Controls.Add(MetricCard("Supervisión", "Ventas", "historial y reportes", Color.FromArgb(46, 111, 205)));
+        cards.Controls.Add(MetricCard("Relaciones", "Clientes", "altas y consultas", Color.FromArgb(26, 150, 126)));
+        stack.Controls.Add(cards, 0, 1);
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(0, 0, 0, 20) };
+        var catalog = MakeButton("Administrar productos", ButtonStyle.Primary);
+        catalog.Click += (_, _) => ShowPage("Productos");
+        var customers = MakeButton("Administrar clientes", ButtonStyle.Secondary);
+        customers.Click += (_, _) => ShowPage("Clientes");
+        var sales = MakeButton("Consultar ventas", ButtonStyle.Secondary);
+        sales.Click += (_, _) => ShowPage("Ventas");
+        var reports = MakeButton("Ver reportes", ButtonStyle.Secondary);
+        reports.Click += (_, _) => ShowPage("Reportes");
+        buttons.Controls.AddRange([catalog, customers, sales, reports]);
+        stack.Controls.Add(buttons, 0, 2);
+        var note = new Label
+        {
+            Text = "El perfil de administrador reúne las herramientas de control disponibles en esta versión.\n\nLa selección de perfil organiza las pantallas, pero todavía no hay autenticación ni restricciones de acceso por usuario.",
+            AutoSize = true, MaximumSize = new Size(820, 0), Padding = new Padding(18), BackColor = Color.White, ForeColor = Color.FromArgb(74, 84, 102)
+        };
+        stack.Controls.Add(note, 0, 3);
+        page.Controls.Add(stack);
+        return page;
+    }
+
+    private Control BuildSellerPage()
+    {
+        var page = new Panel { Dock = DockStyle.Fill };
+        var stack = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+        stack.RowStyles.Add(new RowStyle(SizeType.Absolute, 80));
+        stack.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
+        stack.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        stack.Controls.Add(PageTitle("Espacio del vendedor", "Busca artículos, revisa existencias y registra ventas"), 0, 0);
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(0, 8, 0, 8) };
+        var sale = MakeButton("＋  Nueva venta", ButtonStyle.Primary);
+        sale.Click += async (_, _) => await OpenSaleAsync();
+        var refresh = MakeButton("Actualizar productos", ButtonStyle.Secondary);
+        refresh.Click += async (_, _) => await LoadProductsAsync();
+        var search = new TextBox { PlaceholderText = "Buscar artículo…", Width = 310 };
+        toolbar.Controls.AddRange([sale, refresh, search]);
+        stack.Controls.Add(toolbar, 0, 1);
+        var grid = CreateGrid();
+        SetProductTable(grid, _products);
+        search.TextChanged += (_, _) => SetProductTable(grid, _products.Where(p => p.Name.Contains(search.Text, StringComparison.OrdinalIgnoreCase)).ToList());
+        stack.Controls.Add(grid, 0, 2);
+        page.Controls.Add(stack);
+        return page;
+    }
+
+    private Control BuildClientPage()
+    {
+        var page = new Panel { Dock = DockStyle.Fill };
+        var stack = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
+        stack.RowStyles.Add(new RowStyle(SizeType.Absolute, 80));
+        stack.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
+        stack.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        stack.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        stack.Controls.Add(PageTitle("Portal del cliente", "Consulta el catálogo y revisa tus compras registradas"), 0, 0);
+        var selector = new FlowLayoutPanel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(12, 8, 12, 8) };
+        selector.Controls.Add(new Label { Text = "Cliente de consulta", AutoSize = true, Padding = new Padding(0, 6, 8, 0), ForeColor = Ink });
+        var customerPicker = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 390 };
+        customerPicker.DataSource = _customers.ToList();
+        customerPicker.DisplayMember = nameof(Customer.Name);
+        customerPicker.ValueMember = nameof(Customer.Id);
+        selector.Controls.Add(customerPicker);
+        stack.Controls.Add(selector, 0, 1);
+        var split = new SplitContainer { Dock = DockStyle.Fill, Size = new Size(950, 500), Orientation = Orientation.Vertical, SplitterDistance = 430, BackColor = Canvas };
+        var catalogPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 12, 0) };
+        catalogPanel.Controls.Add(CreateSectionGrid("Catálogo disponible", ProductRows(_products)));
+        var historyPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 0, 0, 0) };
+        var purchaseGrid = CreateGrid();
         historyPanel.Controls.Add(purchaseGrid);
         split.Panel1.Controls.Add(catalogPanel);
         split.Panel2.Controls.Add(historyPanel);
@@ -374,7 +466,7 @@ internal sealed class MainForm : Form
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            await Task.Run(() => _repository.AddProduct(dialog.ProductName, dialog.Category, dialog.Price, dialog.Stock));
+            await Task.Run(() => _repository.AddProduct(dialog.ProductName, dialog.Category, dialog.Price, dialog.Stock, dialog.ImagePath));
             await LoadProductsAsync(); await LoadDashboardAsync();
             SetStatus("Producto guardado correctamente.");
         }
@@ -394,7 +486,7 @@ internal sealed class MainForm : Form
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            await Task.Run(() => _repository.UpdateProduct(id, dialog.ProductName, dialog.Category, dialog.Price, dialog.Stock));
+            await Task.Run(() => _repository.UpdateProduct(id, dialog.ProductName, dialog.Category, dialog.Price, dialog.Stock, dialog.ImagePath));
             await LoadProductsAsync(); await LoadDashboardAsync();
             SetStatus("Producto actualizado correctamente.");
         }
@@ -500,14 +592,46 @@ internal sealed class MainForm : Form
         RowHeadersVisible = false, EnableHeadersVisualStyles = false, GridColor = Color.FromArgb(233, 237, 243),
         ColumnHeadersDefaultCellStyle = { BackColor = Color.FromArgb(237, 241, 247), ForeColor = Ink, Font = new Font("Segoe UI Semibold", 9), Padding = new Padding(8) },
         DefaultCellStyle = { Font = new Font("Segoe UI", 9.5f), Padding = new Padding(7), SelectionBackColor = Color.FromArgb(225, 237, 253), SelectionForeColor = Ink },
-        RowTemplate = { Height = 38 }
+        RowTemplate = { Height = 68 }
     };
 
-    private static object ProductRows(IEnumerable<Product> products) => products.Select(p => new
+    private static DataTable ProductRows(IEnumerable<Product> products)
     {
-        Código = p.Id, Producto = p.Name, Categoría = p.Category, Precio = $"Bs {p.Price:N2}", Stock = p.Stock,
-        Estado = p.Stock == 0 ? "Agotado" : p.Stock <= 5 ? "Stock bajo" : "Disponible"
-    }).ToList();
+        var table = new DataTable();
+        table.Columns.Add("Foto", typeof(Image));
+        table.Columns.Add("Código", typeof(int));
+        table.Columns.Add("Producto", typeof(string));
+        table.Columns.Add("Categoría", typeof(string));
+        table.Columns.Add("Precio", typeof(string));
+        table.Columns.Add("Stock", typeof(int));
+        table.Columns.Add("Estado", typeof(string));
+        foreach (var product in products)
+        {
+            var row = table.NewRow();
+            var thumbnail = ProductImageStorage.CreateThumbnail(product.ImagePath);
+            row["Foto"] = thumbnail is null ? DBNull.Value : thumbnail;
+            row["Código"] = product.Id;
+            row["Producto"] = product.Name;
+            row["Categoría"] = product.Category;
+            row["Precio"] = $"Bs {product.Price:N2}";
+            row["Stock"] = product.Stock;
+            row["Estado"] = product.Stock == 0 ? "Agotado" : product.Stock <= 5 ? "Stock bajo" : "Disponible";
+            table.Rows.Add(row);
+        }
+        return table;
+    }
+
+    private static void SetProductTable(DataGridView grid, IEnumerable<Product> products)
+    {
+        grid.DataSource = ProductRows(products);
+        if (grid.Columns.Contains("Foto"))
+        {
+            grid.Columns["Foto"].Width = 88;
+            grid.Columns["Foto"].AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            if (grid.Columns["Foto"] is DataGridViewImageColumn imageColumn)
+                imageColumn.ImageLayout = DataGridViewImageCellLayout.Zoom;
+        }
+    }
 
     private static object CustomerRows(IEnumerable<Customer> customers) => customers.Select(c => new
     {
