@@ -465,13 +465,7 @@ internal sealed class MainForm : Form
         catch
         {
             SetConnectionState(false, "Sin conexión con SQL Server");
-            using var dialog = new ConnectionSetupDialog();
-            if (dialog.ShowDialog(this) == DialogResult.OK)
-            {
-                try { await RefreshDataAsync(); SetConnectionState(true, "SQL Server conectado"); }
-                catch (Exception ex) { ShowDatabaseError(ex); }
-            }
-            else SetStatus("Modo sin conexión. Configura SQL Server desde el botón superior para consultar y guardar datos.");
+            SetStatus("Modo sin conexión. Las pantallas siguen disponibles; configura SQL Server desde el botón superior para guardar y consultar datos.");
         }
     }
 
