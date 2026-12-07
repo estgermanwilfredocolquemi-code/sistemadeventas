@@ -68,6 +68,45 @@ BEGIN
 END;
 GO
 
+IF OBJECT_ID(N'dbo.WebOrders', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.WebOrders
+    (
+        WebOrderId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_WebOrders PRIMARY KEY,
+        OrderCode VARCHAR(24) NOT NULL CONSTRAINT UQ_WebOrders_OrderCode UNIQUE,
+        CustomerName NVARCHAR(120) NOT NULL,
+        Phone NVARCHAR(30) NOT NULL,
+        Email NVARCHAR(180) NULL,
+        Zone NVARCHAR(100) NOT NULL,
+        Address NVARCHAR(300) NOT NULL,
+        Note NVARCHAR(500) NULL,
+        Total DECIMAL(12,2) NOT NULL,
+        Status NVARCHAR(40) NOT NULL CONSTRAINT DF_WebOrders_Status DEFAULT N'Pedido recibido',
+        CreatedAt DATETIME2(0) NOT NULL CONSTRAINT DF_WebOrders_CreatedAt DEFAULT SYSDATETIME(),
+        DeliveryMinutes INT NULL,
+        CONSTRAINT CK_WebOrders_Total CHECK (Total >= 0)
+    );
+    CREATE INDEX IX_WebOrders_Phone_CreatedAt ON dbo.WebOrders(Phone, CreatedAt DESC);
+    CREATE INDEX IX_WebOrders_Status_CreatedAt ON dbo.WebOrders(Status, CreatedAt DESC);
+END;
+GO
+
+IF OBJECT_ID(N'dbo.WebOrderItems', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.WebOrderItems
+    (
+        WebOrderItemId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_WebOrderItems PRIMARY KEY,
+        WebOrderId INT NOT NULL,
+        ProductName NVARCHAR(160) NOT NULL,
+        Quantity INT NOT NULL,
+        UnitPrice DECIMAL(12,2) NOT NULL,
+        CONSTRAINT CK_WebOrderItems_Quantity CHECK (Quantity > 0),
+        CONSTRAINT CK_WebOrderItems_UnitPrice CHECK (UnitPrice >= 0),
+        CONSTRAINT FK_WebOrderItems_WebOrders FOREIGN KEY (WebOrderId) REFERENCES dbo.WebOrders(WebOrderId)
+    );
+END;
+GO
+
 DECLARE @SampleProducts TABLE
 (
     Name NVARCHAR(120), Category NVARCHAR(80), Price DECIMAL(12,2), Stock INT, ImagePath NVARCHAR(500)
@@ -105,4 +144,3 @@ BEGIN
     VALUES (N'Cliente General', N'70000000', N'cliente@example.com');
 END;
 GO
-

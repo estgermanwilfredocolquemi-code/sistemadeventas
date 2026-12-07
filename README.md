@@ -168,9 +168,52 @@ La siguiente solicitud es preliminar para revisión docente, no una autorizació
 
 La carpeta `web/` contiene una tienda adaptable a celular y escritorio con 36 productos de muestra: bebidas, snacks, despensa, panadería, lácteos, frutas y verduras, comidas, congelados, hogar y mascotas. Usa fotografías de producto servidas desde Unsplash; requiere conexión a Internet para cargarlas. Los precios y existencias son demostrativos.
 
-La tienda permite buscar y filtrar productos, mantener una bolsa local y simular un pedido con dirección, zona y nota. El seguimiento y los pedidos se guardan únicamente en el navegador. **Esta versión todavía no envía pedidos a SQL Server ni los muestra en Windows Forms.** Esa sincronización requiere una API y tablas de pedidos compartidas; es el siguiente bloque de integración.
+La tienda permite buscar y filtrar productos, mantener una bolsa y crear pedidos con dirección, zona y nota. Los pedidos se escriben en SQL Server mediante NexCodeSales.Api y se administran desde Windows Forms en “Pedidos web”. El navegador conserva un listado local de consulta, pero la fuente compartida es la base de datos.
 
 Imágenes provenientes de [Unsplash](https://unsplash.com/license). Las marcas comerciales visibles en las fotografías pertenecen a sus respectivos titulares.
 
-Para revisar la web desde un clon, abre `web/index.html` en un navegador con Internet.
+Para revisar el catálogo sin registrar pedidos, abre `web/index.html` con Internet. Para crear y sincronizar pedidos, inicia la API y visita `http://localhost:5080` siguiendo la sección de preparación local.
 
+## Identidad UNIFRANZ y conexión de pedidos web con Windows Forms
+
+La tienda ahora muestra el logotipo institucional de UNIFRANZ en el encabezado. El archivo se sirve desde el sitio oficial de la universidad. En pantallas angostas se oculta para mantener utilizable la barra de búsqueda.
+
+### Cómo funciona la conexión
+
+```text
+Tienda web (web/index.html)
+        │ HTTP /api/orders
+        ▼
+NexCodeSales.Api (ASP.NET Core)
+        │ SQL Server
+        ├── WebOrders
+        └── WebOrderItems
+        ▲
+        │ consulta y actualización de estado
+Windows Forms · sección “Pedidos web”
+```
+
+El cliente envía nombre, teléfono, zona, dirección y productos. La API guarda el pedido en SQL Server y devuelve su código. Windows Forms consulta las tablas compartidas y permite cambiar el estado entre Pedido recibido, En preparación, Listo para salir, En camino, Entregado y Cancelado. El tiempo estimado se registra en minutos. El cliente puede consultar el estado desde cualquier dispositivo con el código del pedido y su teléfono; “Mis pedidos” también refresca los pedidos guardados en ese navegador.
+
+### Preparación local
+
+1. Ejecuta `database/01_create_database.sql` en SQL Server Management Studio. El script agrega las tablas web de manera idempotente; conserva y crea también los datos de ejemplo ya existentes.
+2. Configura SQL Server en NexCode Sales desde **Conexión SQL**. Para la API, define `NEXCODE_SQLSERVER` con una cadena de conexión válida. Ejemplo para SQL Express con autenticación integrada:
+
+   ```powershell
+   $env:NEXCODE_SQLSERVER = 'Server=.\SQLEXPRESS;Database=NexCodeSales;Trusted_Connection=True;TrustServerCertificate=True;'
+   ```
+
+3. Abre una terminal en `src/NexCodeSales.Api` y ejecuta:
+
+   ```powershell
+   dotnet run --urls http://localhost:5080
+   ```
+
+   La tienda se sirve en `http://localhost:5080` y la API en `http://localhost:5080/api`. Mantén esa terminal abierta.
+4. Ejecuta `src/NexCodeSales/NexCodeSales.csproj` desde Visual Studio. Entra en **Pedidos web** y pulsa **Recargar pedidos**.
+5. Para probar el recorrido completo, abre la tienda local, envía una compra y luego cambia su estado desde Windows Forms. Vuelve a consultar **Mis pedidos** en el navegador.
+
+### Antes de publicar para clientes
+
+La vista de GitHub/raw.githack presenta archivos estáticos, no ejecuta `NexCodeSales.Api`. Para recibir pedidos desde Internet hay que publicar la API y SQL Server en un servidor accesible con HTTPS, configurar el origen permitido de CORS y apuntar la tienda al dominio de esa API. La API de este prototipo aún requiere autenticación y controles de servidor sobre catálogo y precios; no la expongas públicamente hasta implementar esas medidas. La disponibilidad de stock no se descuenta todavía al crear un pedido web.

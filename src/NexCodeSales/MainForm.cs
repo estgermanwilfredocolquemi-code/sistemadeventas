@@ -11,6 +11,7 @@ internal sealed class MainForm : Form
     private static readonly Color Blue = Color.FromArgb(44, 106, 202);
     private static readonly Color Canvas = Color.FromArgb(245, 247, 251);
     private readonly SalesRepository _repository = new();
+    private readonly WebOrdersRepository _webOrdersRepository = new();
     private readonly Panel _content = new() { Dock = DockStyle.Fill, Padding = new Padding(26) };
     private readonly Label _status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(99, 110, 128) };
     private readonly List<Button> _navButtons = [];
@@ -72,9 +73,9 @@ internal sealed class MainForm : Form
     private Control BuildSidebar()
     {
         var side = new Panel { Dock = DockStyle.Fill, BackColor = Navy, Padding = new Padding(14, 24, 14, 16) };
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 10, BackColor = Navy };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 11, BackColor = Navy };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
-        for (var i = 1; i <= 8; i++) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        for (var i = 1; i <= 9; i++) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.Controls.Add(new Label
         {
@@ -85,7 +86,7 @@ internal sealed class MainForm : Form
         {
             ("Inicio", "▦   Inicio"), ("Productos", "▣   Productos"), ("Clientes", "◎   Clientes"),
             ("Ventas", "▤   Ventas"), ("Reportes", "◷   Reportes"), ("Administrador", "◆   Administrador"),
-            ("Vendedor", "◆   Vendedor"), ("Cliente", "◆   Cliente")
+            ("Vendedor", "◆   Vendedor"), ("Cliente", "◆   Cliente"), ("Pedidos web", "▤   Pedidos web")
         };
         for (var i = 0; i < nav.Length; i++)
         {
@@ -128,8 +129,81 @@ internal sealed class MainForm : Form
             "Administrador" => BuildAdministratorPage(),
             "Vendedor" => BuildSellerPage(),
             "Cliente" => BuildClientPage(),
+            "Pedidos web" => BuildWebOrdersPage(),
             _ => BuildDashboardPage()
         });
+    }
+
+    private Control BuildWebOrdersPage()
+    {
+        var page = new Panel { Dock = DockStyle.Fill };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.Controls.Add(PageTitle("Pedidos de la tienda web", "Pedidos compartidos en SQL Server desde NexCode Market"), 0, 0);
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(0, 8, 0, 8), WrapContents = false };
+        var status = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 190 };
+        status.Items.AddRange(["Pedido recibido", "En preparación", "Listo para salir", "En camino", "Entregado", "Cancelado"]);
+        status.SelectedIndex = 0;
+        var minutes = new NumericUpDown { Minimum = 0, Maximum = 240, Value = 25, Width = 76, TextAlign = HorizontalAlignment.Center };
+        var update = MakeButton("Actualizar estado", ButtonStyle.Primary);
+        var refresh = MakeButton("Recargar pedidos", ButtonStyle.Secondary);
+        var hint = new Label { Text = "Estado", AutoSize = true, Padding = new Padding(0, 9, 0, 0) };
+        var etaHint = new Label { Text = "Min. entrega", AutoSize = true, Padding = new Padding(8, 9, 0, 0) };
+        toolbar.Controls.AddRange([status, hint, minutes, etaHint, update, refresh]);
+        layout.Controls.Add(toolbar, 0, 1);
+        var grid = CreateGrid();
+        grid.RowTemplate.Height = 48;
+        grid.DataSource = WebOrderRows([]);
+        update.Click += async (_, _) =>
+        {
+            if (grid.CurrentRow is null || grid.CurrentRow.DataBoundItem is not DataRowView row) { MessageBox.Show(this, "Selecciona un pedido.", "Pedidos web"); return; }
+            try
+            {
+                await Task.Run(() => _webOrdersRepository.UpdateStatus(Convert.ToInt32(row["Id"]), Convert.ToString(status.SelectedItem)!, (int)minutes.Value == 0 ? null : (int)minutes.Value));
+                await LoadWebOrderRowsAsync(grid);
+                SetStatus("Estado del pedido web actualizado.");
+            }
+            catch (Exception ex) { ShowDatabaseError(ex); }
+        };
+        refresh.Click += async (_, _) => await LoadWebOrderRowsAsync(grid);
+        grid.CellDoubleClick += (_, e) =>
+        {
+            if (e.RowIndex < 0 || grid.Rows[e.RowIndex].DataBoundItem is not DataRowView row) return;
+            MessageBox.Show(this, $"Cliente: {row["Cliente"]}\nTeléfono: {row["Teléfono"]}\nDirección: {row["Zona"]}, {row["Dirección"]}\nProductos: {row["Productos"]}\nTotal: {row["Total"]}", "Detalle del pedido");
+        };
+        layout.Controls.Add(grid, 0, 2);
+        page.Controls.Add(layout);
+        _ = LoadWebOrderRowsAsync(grid);
+        return page;
+    }
+
+    private async Task LoadWebOrderRowsAsync(DataGridView grid)
+    {
+        try
+        {
+            var orders = await Task.Run(_webOrdersRepository.GetOrders);
+            grid.DataSource = WebOrderRows(orders);
+            if (grid.Columns["Id"] is { } idColumn) idColumn.Visible = false;
+            SetStatus($"Pedidos web cargados: {orders.Count}.");
+        }
+        catch (Exception ex) { ShowDatabaseError(ex); }
+    }
+
+    private static DataTable WebOrderRows(IEnumerable<WebOrder> orders)
+    {
+        var table = new DataTable();
+        table.Columns.Add("Id", typeof(int)); table.Columns.Add("Código", typeof(string));
+        table.Columns.Add("Cliente", typeof(string)); table.Columns.Add("Teléfono", typeof(string));
+        table.Columns.Add("Zona", typeof(string)); table.Columns.Add("Dirección", typeof(string));
+        table.Columns.Add("Productos", typeof(string)); table.Columns.Add("Total", typeof(string));
+        table.Columns.Add("Estado", typeof(string)); table.Columns.Add("Creado", typeof(string));
+        table.Columns.Add("Minutos", typeof(string));
+        foreach (var order in orders)
+            table.Rows.Add(order.Id, order.Code, order.Customer, order.Phone, order.Zone, order.Address, order.Items,
+                $"Bs {order.Total:N2}", order.Status, order.CreatedAt.ToString("g"), order.DeliveryMinutes?.ToString() ?? "—");
+        return table;
     }
 
     private Control BuildDashboardPage()
@@ -669,4 +743,3 @@ internal sealed class MainForm : Form
 
     private enum ButtonStyle { Primary, Secondary, Link }
 }
-
