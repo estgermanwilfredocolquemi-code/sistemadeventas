@@ -4,6 +4,17 @@ Aplicación de escritorio académica para ventas e inventario, desarrollada con 
 
 > La selección de perfiles Administrador, Vendedor y Cliente es solo una demostración visual. La aplicación todavía no tiene cuentas, inicio de sesión ni autorización real.
 
+## Vista previa
+
+<p align="center">
+  <img src="src/NexCodeSales/Assets/Products/laptop.png" alt="Laptop del catálogo" width="150" />
+  <img src="src/NexCodeSales/Assets/Products/monitor.png" alt="Monitor del catálogo" width="150" />
+  <img src="src/NexCodeSales/Assets/Products/keyboard.png" alt="Teclado del catálogo" width="150" />
+  <img src="src/NexCodeSales/Assets/Products/headphones.png" alt="Audífonos del catálogo" width="150" />
+</p>
+
+<p align="center"><em>Algunos productos de muestra incluidos en el catálogo de NexCode Sales.</em></p>
+
 ## Funciones disponibles
 
 - Consultar y buscar productos e inventario; agregar y editar productos.
