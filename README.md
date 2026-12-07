@@ -164,3 +164,13 @@ La siguiente solicitud es preliminar para revisión docente, no una autorizació
 
 **Condición de seguridad previa:** las vistas Administrador/Vendedor/Cliente actuales no implementan autenticación ni autorización por cuenta. Antes de conectar a datos reales se deben agregar identidades, permisos por rol, auditoría, cifrado y prueba de restauración. Para una implementación con clientes fuera de la LAN, interponer una API autenticada en vez de permitir conexiones directas a SQL Server.
 
+## Tienda web de clientes — catálogo ampliado
+
+La carpeta `web/` contiene una tienda adaptable a celular y escritorio con 36 productos de muestra: bebidas, snacks, despensa, panadería, lácteos, frutas y verduras, comidas, congelados, hogar y mascotas. Usa fotografías de producto servidas desde Unsplash; requiere conexión a Internet para cargarlas. Los precios y existencias son demostrativos.
+
+La tienda permite buscar y filtrar productos, mantener una bolsa local y simular un pedido con dirección, zona y nota. El seguimiento y los pedidos se guardan únicamente en el navegador. **Esta versión todavía no envía pedidos a SQL Server ni los muestra en Windows Forms.** Esa sincronización requiere una API y tablas de pedidos compartidas; es el siguiente bloque de integración.
+
+Imágenes provenientes de [Unsplash](https://unsplash.com/license). Las marcas comerciales visibles en las fotografías pertenecen a sus respectivos titulares.
+
+Para revisar la web desde un clon, abre `web/index.html` en un navegador con Internet.
+
