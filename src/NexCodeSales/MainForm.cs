@@ -161,7 +161,10 @@ internal sealed class MainForm : Form
             if (grid.CurrentRow is null || grid.CurrentRow.DataBoundItem is not DataRowView row) { MessageBox.Show(this, "Selecciona un pedido.", "Pedidos web"); return; }
             try
             {
-                await Task.Run(() => _webOrdersRepository.UpdateStatus(Convert.ToInt32(row["Id"]), Convert.ToString(status.SelectedItem)!, (int)minutes.Value == 0 ? null : (int)minutes.Value));
+                var orderId = Convert.ToInt32(row["Id"]);
+                var selectedStatus = Convert.ToString(status.SelectedItem)!;
+                int? deliveryMinutes = (int)minutes.Value == 0 ? null : (int)minutes.Value;
+                await Task.Run(() => _webOrdersRepository.UpdateStatus(orderId, selectedStatus, deliveryMinutes));
                 await LoadWebOrderRowsAsync(grid);
                 SetStatus("Estado del pedido web actualizado.");
             }
