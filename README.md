@@ -1,5 +1,14 @@
 # NexCode Sales — Windows Forms + SQL Server
 
+## Acceso rápido
+
+- **Tienda web (catálogo):** [Abrir NexCode Market](https://estgermanwilfredocolquemi-code.github.io/sistemadeventas/)
+- **Ejecutable para Windows x64:** [Descargar la versión más reciente](https://github.com/estgermanwilfredocolquemi-code/sistemadeventas/releases/latest/download/NexCodeSales-win-x64.zip)
+- **Cambios y publicaciones:** [Releases de GitHub](https://github.com/estgermanwilfredocolquemi-code/sistemadeventas/releases)
+
+El sitio de GitHub Pages publica el catálogo estático. El registro de pedidos necesita que NexCodeSales.Api esté publicado y conectado a SQL Server; la API de desarrollo local no se expone desde GitHub Pages.
+
+
 ## Actualización: perfiles, ventas y solución de conexión
 
 La versión ampliada añade espacios para **Administrador**, **Vendedor** y **Cliente**, una ventana moderna con navegación lateral y panel de indicadores, búsquedas y edición de productos y clientes, historial de ventas, catálogo para clientes y ventas con varios productos. El perfil del vendedor puede registrar ventas; el portal del cliente permite consultar catálogo e historial asociado a un cliente elegido.
