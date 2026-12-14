@@ -58,16 +58,32 @@ internal sealed class MainForm : Form
 
     private Control BuildHeader()
     {
-        var header = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(26, 12, 24, 10) };
-        var title = new Label { Text = "NEXCODE  /  SALES", Dock = DockStyle.Left, Width = 360, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI Semibold", 19), ForeColor = Ink };
-        var right = new FlowLayoutPanel { Dock = DockStyle.Right, Width = 410, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new Padding(0, 10, 0, 0) };
+        var header = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(26, 10, 24, 10) };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Color.White, Margin = Padding.Empty };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 228));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 410));
+
+        var title = new Label { Text = "NEXCODE  /  SALES", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI Semibold", 19), ForeColor = Ink };
+        var universityBox = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 5, 16, 5), Padding = new Padding(12, 4, 10, 4), BackColor = Color.FromArgb(243, 247, 252), BorderStyle = BorderStyle.FixedSingle };
+        var universityLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Color.Transparent, Margin = Padding.Empty };
+        universityLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
+        universityLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
+        universityLayout.Controls.Add(new Label { Text = "UNIVERSIDAD PRIVADA", Dock = DockStyle.Fill, TextAlign = ContentAlignment.BottomLeft, Font = new Font("Segoe UI", 7.5f), ForeColor = Color.FromArgb(94, 112, 137) }, 0, 0);
+        universityLayout.Controls.Add(new Label { Text = "UNIFRANZ", Dock = DockStyle.Fill, TextAlign = ContentAlignment.TopLeft, Font = new Font("Segoe UI Semibold", 13), ForeColor = Ink }, 0, 1);
+        universityBox.Controls.Add(universityLayout);
+
+        var right = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new Padding(0, 10, 0, 0), Margin = Padding.Empty };
         var settings = MakeButton("⚙  Conexión SQL", ButtonStyle.Secondary);
         settings.Click += async (_, _) => await OpenConnectionSettingsAsync();
         _connectionBadge = new Label { Text = "●  Conectando…", AutoSize = true, ForeColor = Color.DarkGoldenrod, Padding = new Padding(8, 11, 14, 0) };
         right.Controls.Add(settings);
         right.Controls.Add(_connectionBadge);
-        header.Controls.Add(right);
-        header.Controls.Add(title);
+
+        layout.Controls.Add(title, 0, 0);
+        layout.Controls.Add(universityBox, 1, 0);
+        layout.Controls.Add(right, 2, 0);
+        header.Controls.Add(layout);
         return header;
     }
 
