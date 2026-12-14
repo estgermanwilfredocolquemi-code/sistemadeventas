@@ -1,0 +1,61 @@
+name: Build Windows executable
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/NexCodeSales/**"
+      - "database/**"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish self-contained Windows application
+        run: dotnet publish src/NexCodeSales/NexCodeSales.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o publish
+      - name: Include SQL setup scripts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path publish/database | Out-Null
+          Copy-Item database/01_create_database.sql publish/database/
+          if (Test-Path database/04_sync_web_products.sql) {
+            Copy-Item database/04_sync_web_products.sql publish/database/
+          }
+          @(
+            "NexCode Sales - instalación",
+            "",
+            "1. Extrae todo el archivo ZIP.",
+            "2. Ejecuta primero database/01_create_database.sql en SSMS conectado a tu instancia SQL Server.",
+            "3. Ejecuta NexCodeSales.exe. Si tu instancia es distinta de .\SQLEXPRESS, usa el botón Conexión SQL.",
+            "4. Para sincronizar el catálogo de la tienda, ejecuta database/04_sync_web_products.sql en SSMS.",
+            "",
+            "La aplicación usa autenticación de Windows. Este paquete no incluye el motor SQL Server."
+          ) | Set-Content publish/LEEME.txt -Encoding utf8
+      - name: Package executable
+        shell: pwsh
+        run: Compress-Archive -Path publish/* -DestinationPath NexCodeSales-win-x64.zip -Force
+      - name: Publish downloadable release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}-${{ github.run_attempt }}
+          name: NexCode Sales para Windows (compilación ${{ github.run_number }})
+          body: |
+            Aplicación de escritorio Windows x64 autocontenida y scripts SQL incluidos.
+            Requiere que SQL Server esté instalado y configurado en el equipo.
+          files: NexCodeSales-win-x64.zip
+          make_latest: true
