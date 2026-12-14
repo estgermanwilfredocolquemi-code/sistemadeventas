@@ -6,7 +6,7 @@
 - **Ejecutable para Windows x64:** [Descargar la versión más reciente](https://github.com/estgermanwilfredocolquemi-code/sistemadeventas/releases/latest/download/NexCodeSales-win-x64.zip)
 - **Cambios y publicaciones:** [Releases de GitHub](https://github.com/estgermanwilfredocolquemi-code/sistemadeventas/releases)
 
-El enlace abre la tienda estática desde el repositorio. El registro de pedidos necesita que NexCodeSales.Api esté publicado y conectado a SQL Server; la API de desarrollo local no se expone desde GitHub Pages.
+El enlace abre la tienda estática desde el repositorio. El registro de pedidos necesita que NexCodeSales.Api esté publicado y conectado a SQL Server; la API de pedidos aún no está publicada en un servidor accesible desde Internet.
 
 
 ## Actualización: perfiles, ventas y solución de conexión
