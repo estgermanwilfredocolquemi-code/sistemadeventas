@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "src/NexCodeSales/**"
+      - "src/NexCodeSales.Api/**"
+      - "web/**"
       - "database/**"
       - ".github/workflows/release.yml"
   workflow_dispatch:
@@ -28,9 +30,12 @@ jobs:
           dotnet-version: 10.0.x
       - name: Publish self-contained Windows application
         run: dotnet publish src/NexCodeSales/NexCodeSales.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o publish
-      - name: Include SQL setup scripts
+      - name: Publish local web API
+        run: dotnet publish src/NexCodeSales.Api/NexCodeSales.Api.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o publish/api
+      - name: Include website and SQL setup scripts
         shell: pwsh
         run: |
+          Copy-Item web publish/api/web -Recurse -Force
           New-Item -ItemType Directory -Force -Path publish/database | Out-Null
           Copy-Item database/01_create_database.sql publish/database/
           if (Test-Path database/04_sync_web_products.sql) {
@@ -40,11 +45,12 @@ jobs:
             "NexCode Sales - instalación",
             "",
             "1. Extrae todo el archivo ZIP.",
-            "2. Ejecuta primero database/01_create_database.sql en SSMS conectado a tu instancia SQL Server.",
-            "3. Ejecuta NexCodeSales.exe. Si tu instancia es distinta de .\SQLEXPRESS, usa el botón Conexión SQL.",
-            "4. Para sincronizar el catálogo de la tienda, ejecuta database/04_sync_web_products.sql en SSMS.",
+            "2. Ejecuta database/01_create_database.sql en SSMS conectado a tu instancia SQL Server.",
+            "3. Ejecuta database/04_sync_web_products.sql para sincronizar el catálogo de 36 artículos.",
+            "4. Abre NexCodeSales.exe. El programa inicia la API local conectada a la misma base.",
+            "5. Pulsa Abrir tienda web o visita http://localhost:5080. Los pedidos aparecen en la sección Pedidos web.",
             "",
-            "La aplicación usa autenticación de Windows. Este paquete no incluye el motor SQL Server."
+            "La aplicación usa autenticación integrada de Windows. Este paquete no incluye el motor SQL Server."
           ) | Set-Content publish/LEEME.txt -Encoding utf8
       - name: Package executable
         shell: pwsh
