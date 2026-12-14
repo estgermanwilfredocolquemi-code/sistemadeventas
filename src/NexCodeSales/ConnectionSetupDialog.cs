@@ -115,10 +115,13 @@ internal sealed class ConnectionSetupDialog : Form
             message.Contains("instance-specific", StringComparison.OrdinalIgnoreCase) ||
             message.Contains("No se encontró", StringComparison.OrdinalIgnoreCase))
             return "No se encontró esa instancia. Prueba .\\SQLEXPRESS o (localdb)\\MSSQLLocalDB. En Windows, abre Servicios y confirma que SQL Server (SQLEXPRESS) esté iniciado.\n\nDetalle: " + message;
-        if (message.Contains("No existe la base de datos", StringComparison.OrdinalIgnoreCase) ||
-            message.Contains("Cannot open database", StringComparison.OrdinalIgnoreCase) ||
-            message.Contains("no se puede abrir la base de datos", StringComparison.OrdinalIgnoreCase))
+        if (message.Contains("No existe la base de datos", StringComparison.OrdinalIgnoreCase))
             return "El servidor responde, pero falta la base NexCodeSales. Ejecuta database/01_create_database.sql en SSMS y vuelve a probar.\n\nDetalle: " + message;
+        if (message.Contains("Cannot open database", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("no se puede abrir la base de datos", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("Login failed for user", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("Error Number: 4060", StringComparison.OrdinalIgnoreCase))
+            return "La base NexCodeSales existe, pero el usuario de Windows no tiene permisos. Abre database/02_grant_windows_access.sql, cambia DOMINIO\\Usuario por el usuario indicado en este error y ejecútalo en SSMS con una cuenta administradora de SQL Server. Luego vuelve a probar.\n\nDetalle: " + message;
         return "No se pudo conectar. Comprueba que SQL Server esté iniciado y que tu usuario de Windows tenga acceso.\n\nDetalle: " + message;
     }
 }
