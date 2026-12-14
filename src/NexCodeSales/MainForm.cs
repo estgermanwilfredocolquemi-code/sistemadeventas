@@ -1,4 +1,5 @@
 using System.Data;
+using System.Diagnostics;
 using NexCodeSales.Data;
 using NexCodeSales.Models;
 
@@ -12,6 +13,7 @@ internal sealed class MainForm : Form
     private static readonly Color Canvas = Color.FromArgb(245, 247, 251);
     private readonly SalesRepository _repository = new();
     private readonly WebOrdersRepository _webOrdersRepository = new();
+    private readonly LocalApiHost _localApiHost = new();
     private readonly Panel _content = new() { Dock = DockStyle.Fill, Padding = new Padding(26) };
     private readonly Label _status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(99, 110, 128) };
     private readonly List<Button> _navButtons = [];
@@ -31,6 +33,7 @@ internal sealed class MainForm : Form
         Font = new Font("Segoe UI", 10);
         BuildShell();
         Shown += async (_, _) => await ConnectOnStartupAsync();
+        FormClosed += (_, _) => _localApiHost.Dispose();
     }
 
     private void BuildShell()
@@ -255,7 +258,17 @@ internal sealed class MainForm : Form
         product.Click += async (_, _) => await AddProductAsync();
         var customer = MakeButton("＋  Agregar cliente", ButtonStyle.Secondary);
         customer.Click += async (_, _) => await AddCustomerAsync();
-        actions.Controls.AddRange([sale, product, customer]);
+        var web = MakeButton("Abrir tienda web", ButtonStyle.Secondary);
+        web.Click += async (_, _) =>
+        {
+            if (!await _localApiHost.StartAsync())
+            {
+                MessageBox.Show(this, "No se pudo iniciar la tienda local. Revisa la carpeta api junto al ejecutable.", "Tienda web");
+                return;
+            }
+            Process.Start(new ProcessStartInfo("http://localhost:5080") { UseShellExecute = true });
+        };
+        actions.Controls.AddRange([sale, product, customer, web]);
         stack.Controls.Add(actions, 0, 2);
 
         var hint = new Panel { Dock = DockStyle.Top, Height = 128, BackColor = Color.White, Padding = new Padding(22) };
@@ -511,11 +524,15 @@ internal sealed class MainForm : Form
         {
             await RefreshDataAsync();
             SetConnectionState(true, "SQL Server conectado");
+            var apiReady = await _localApiHost.StartAsync();
+            SetStatus(apiReady
+                ? "Tienda web local lista: http://localhost:5080"
+                : "SQL Server conectado. No se encontró la API local; vuelve a descargar el ejecutable completo.");
         }
         catch
         {
             SetConnectionState(false, "Sin conexión con SQL Server");
-            SetStatus("Modo sin conexión. Las pantallas siguen disponibles; configura SQL Server desde el botón superior para guardar y consultar datos.");
+            SetStatus("Modo sin conexión. Configura SQL Server desde el botón superior para guardar y consultar datos.");
         }
     }
 
@@ -527,7 +544,10 @@ internal sealed class MainForm : Form
         {
             await RefreshDataAsync();
             SetConnectionState(true, "SQL Server conectado");
-            SetStatus("Conexión comprobada y configuración guardada.");
+            var apiReady = await _localApiHost.RestartAsync();
+            SetStatus(apiReady
+                ? "Conexión comprobada. Tienda web disponible en http://localhost:5080."
+                : "Conexión comprobada, pero no se pudo iniciar la API local.");
         }
         catch (Exception ex) { ShowDatabaseError(ex); }
     }
