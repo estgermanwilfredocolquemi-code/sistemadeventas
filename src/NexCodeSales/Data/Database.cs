@@ -53,6 +53,10 @@ internal static class Database
         command.Parameters.AddWithValue("@databaseName", settings.DatabaseName);
         if (await command.ExecuteScalarAsync() is DBNull or null)
             throw new InvalidOperationException($"No existe la base de datos {settings.DatabaseName}. Ejecuta database/01_create_database.sql en SSMS.");
+
+        // Confirmar que la identidad de Windows de la aplicación puede abrir la base, no solo el servidor.
+        await using var appConnection = new SqlConnection(BuildConnectionString(settings));
+        await appConnection.OpenAsync();
     }
 
     internal static void SaveServer(string server)
