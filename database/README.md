@@ -1,9 +1,20 @@
-# Scripts de base de datos
+# Base de datos de NexCode Sales
 
-La aplicación de consola todavía no usa persistencia SQL. El modelo final de base de datos descrito para el Hito 3 está documentado en [`docs/modelo-de-datos.md`](../docs/modelo-de-datos.md), pero el SQL incluido en el RAR corresponde a una versión anterior.
+La aplicación Windows Forms usa SQL Server para guardar productos, clientes, ventas y pedidos web. El esquema vigente está en [01_create_database.sql](01_create_database.sql).
 
-## Archivo recibido
+## Preparar una instancia nueva
 
-[`legacy/sistemaventas.sql`](legacy/sistemaventas.sql) se conserva como referencia del SQL recibido. No es el script final: crea 18 tablas y conserva nombres y columnas que el documento del Hito dice haber cambiado. El archivo original contenía una operación que eliminaba y recreaba `SistemaVentas` y contraseñas de ejemplo en texto plano; esta copia evita borrar una base existente y reemplaza las contraseñas por marcadores. Aun así, no es el modelo final ni debe usarse para inicializar una base real.
+1. Instala e inicia el motor de SQL Server (Express o Developer) en Windows.
+2. Abre `01_create_database.sql` en SQL Server Management Studio (SSMS).
+3. Conéctate a la instancia que usará la aplicación y ejecuta el script completo.
+4. El script crea la base `NexCodeSales`, las tablas y los datos de muestra que aún no existan. Se puede ejecutar otra vez sin duplicar tablas ni productos de muestra.
+5. En la aplicación, abre **Conexión SQL**, escribe el nombre de esa misma instancia y pulsa **Probar conexión**.
 
-El RAR no incluyó el script físico final de 17 tablas ni el diagrama draw.io que el documento del Hito enumera. Añade esos archivos cuando estén disponibles para verificar la coherencia antes de marcar SQL Server como integrado.
+La configuración inicial usa autenticación integrada de Windows y la instancia `./SQLEXPRESS`. Si el servidor tiene otro nombre, selecciónalo en la ventana de conexión. La aplicación guarda esa preferencia localmente en el perfil de Windows, no en GitHub.
+
+## Seguridad y mantenimiento
+
+- El script no elimina ni recrea la base de datos existente.
+- No agregues contraseñas reales al script, al código ni a archivos versionados. Para autenticación SQL, configura la cadena de conexión localmente mediante `NEXCODE_SQLSERVER`.
+- `legacy/sistemaventas.sql` se conserva solo como referencia histórica. No es el esquema actual y no debe usarse para instalar la versión vigente.
+- La tienda web y la aplicación de escritorio deben apuntar a la misma instancia de SQL Server para compartir pedidos.
