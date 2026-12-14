@@ -12,7 +12,7 @@ El script crea `NexCodeSales`, sus tablas y los registros de muestra. No elimina
 
 ## Corregir acceso del usuario de Windows
 
-Si la aplicación informa que no puede abrir `NexCodeSales` para tu usuario, abre `02_grant_windows_access.sql` y cambia `DOMINIO\\Usuario` por el usuario que aparece en el error. En la captura de este equipo el usuario es `DESKTOP-S8ITEG5\\HP`. Ejecuta el script en SSMS conectado a la instancia correcta con una cuenta que administre SQL Server. El script concede solo lectura y escritura en la base de la aplicación. Luego pulsa **Probar conexión** de nuevo.
+Si la aplicación informa que no puede abrir `NexCodeSales` para tu usuario, abre `02_grant_windows_access.sql` y cambia `DOMINIO\\Usuario` por el usuario que aparece en el error. En la captura de este equipo el usuario es `DESKTOP-S8ITEG5\HP`. Ejecuta el script en SSMS conectado a la instancia correcta con una cuenta que administre SQL Server. El script concede solo lectura y escritura en la base de la aplicación. Luego pulsa **Probar conexión** de nuevo.
 
 ## Seguridad
 
