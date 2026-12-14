@@ -113,10 +113,14 @@ internal sealed class MainForm : Form
 
     private void ShowPage(string page)
     {
-        if (page == "Administrador" && !_administratorUnlocked && !RequestAdministratorAccess())
+        if (page == "Administrador" && !_administratorUnlocked)
         {
-            SetStatus("Acceso de administrador cancelado o código incorrecto.");
-            return;
+            if (!RequestAdministratorAccess())
+            {
+                SetStatus("Acceso de administrador cancelado o código incorrecto.");
+                return;
+            }
+            _administratorUnlocked = true;
         }
 
         _activePage = page;
