@@ -19,6 +19,7 @@ internal sealed class MainForm : Form
     private List<Customer> _customers = [];
     private Label? _connectionBadge;
     private string _activePage = "Inicio";
+    private bool _administratorUnlocked;
 
     internal MainForm()
     {
@@ -112,6 +113,12 @@ internal sealed class MainForm : Form
 
     private void ShowPage(string page)
     {
+        if (page == "Administrador" && !_administratorUnlocked && !RequestAdministratorAccess())
+        {
+            SetStatus("Acceso de administrador cancelado o código incorrecto.");
+            return;
+        }
+
         _activePage = page;
         foreach (var button in _navButtons)
         {
@@ -346,6 +353,29 @@ internal sealed class MainForm : Form
         return page;
     }
 
+    private bool RequestAdministratorAccess()
+    {
+        using var prompt = new Form
+        {
+            Text = "Acceso de administrador",
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            ClientSize = new Size(360, 150),
+            BackColor = Color.White,
+            Font = new Font("Segoe UI", 10)
+        };
+        var label = new Label { Text = "Introduce el código de administrador:", Left = 18, Top = 18, Width = 324, Height = 26 };
+        var input = new TextBox { Left = 18, Top = 50, Width = 324, UseSystemPasswordChar = true, MaxLength = 12 };
+        var enter = new Button { Text = "Entrar", Left = 178, Top = 98, Width = 78, DialogResult = DialogResult.OK };
+        var cancel = new Button { Text = "Cancelar", Left = 264, Top = 98, Width = 78, DialogResult = DialogResult.Cancel };
+        prompt.Controls.AddRange([label, input, enter, cancel]);
+        prompt.AcceptButton = enter;
+        prompt.CancelButton = cancel;
+        return prompt.ShowDialog(this) == DialogResult.OK && input.Text == "1234";
+    }
+
     private Control BuildAdministratorPage()
     {
         var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
@@ -369,7 +399,7 @@ internal sealed class MainForm : Form
         stack.Controls.Add(buttons, 0, 2);
         var note = new Label
         {
-            Text = "El perfil de administrador reúne las herramientas de control disponibles en esta versión.\n\nLa selección de perfil organiza las pantallas, pero todavía no hay autenticación ni restricciones de acceso por usuario.",
+            Text = "El panel solicita el código de demostración 1234. Este código está fijo en el código fuente y no sustituye una autenticación segura. Los demás perfiles siguen siendo pantallas de demostración.",
             AutoSize = true, MaximumSize = new Size(820, 0), Padding = new Padding(18), BackColor = Color.White, ForeColor = Color.FromArgb(74, 84, 102)
         };
         stack.Controls.Add(note, 0, 3);
