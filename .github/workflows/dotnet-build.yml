@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Windows Forms requiere los targeting packs de escritorio de Windows.
+    runs-on: windows-latest
     steps:
       - name: Obtener el código
         uses: actions/checkout@v6
