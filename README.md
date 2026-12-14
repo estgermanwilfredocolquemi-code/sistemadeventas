@@ -2,11 +2,11 @@
 
 ## Acceso rápido
 
-- **Tienda web (catálogo):** [Abrir NexCode Market](https://estgermanwilfredocolquemi-code.github.io/sistemadeventas/)
+- **Tienda web (catálogo):** [Abrir NexCode Market](https://raw.githack.com/estgermanwilfredocolquemi-code/sistemadeventas/main/web/index.html)
 - **Ejecutable para Windows x64:** [Descargar la versión más reciente](https://github.com/estgermanwilfredocolquemi-code/sistemadeventas/releases/latest/download/NexCodeSales-win-x64.zip)
 - **Cambios y publicaciones:** [Releases de GitHub](https://github.com/estgermanwilfredocolquemi-code/sistemadeventas/releases)
 
-El sitio de GitHub Pages publica el catálogo estático. El registro de pedidos necesita que NexCodeSales.Api esté publicado y conectado a SQL Server; la API de desarrollo local no se expone desde GitHub Pages.
+El enlace abre la tienda estática desde el repositorio. El registro de pedidos necesita que NexCodeSales.Api esté publicado y conectado a SQL Server; la API de desarrollo local no se expone desde GitHub Pages.
 
 
 ## Actualización: perfiles, ventas y solución de conexión
